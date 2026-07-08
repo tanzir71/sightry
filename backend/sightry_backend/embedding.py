@@ -12,6 +12,9 @@ import cv2
 import numpy as np
 
 EMBEDDING_DIMENSIONS = 512
+INSIGHTFACE_MODEL_URL = (
+    "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip"
+)
 
 
 @dataclass(frozen=True)
@@ -192,7 +195,8 @@ def create_embedding_provider(
         warning = (
             "InsightFace unavailable; falling back to deterministic mock embeddings. "
             "Install with `pip install numpy onnxruntime insightface --no-build-isolation` "
-            f"and place buffalo_l models under {resolved_model_dir}. Original error: {exc}"
+            f"then download buffalo_l from {INSIGHTFACE_MODEL_URL} and extract it under "
+            f"{resolved_model_dir}. Original error: {exc}"
         )
         return ProviderBundle(
             provider=DeterministicMockEmbeddingProvider(),

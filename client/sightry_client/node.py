@@ -30,6 +30,7 @@ class SurveillanceNode:
         node_id: str,
         alert_gate: DebouncedAlertGate,
         emit: Callable[[UiEvent], None],
+        manager: RTSPManager | None = None,
     ) -> None:
         self.backend = backend
         self.cache = cache
@@ -40,7 +41,12 @@ class SurveillanceNode:
         self.alert_gate = alert_gate
         self.emit = emit
         self.targets: list[TargetPerson] = self.cache.load()
-        self.manager = RTSPManager(on_frame=self.process_packet, on_status=self._on_status)
+        self.manager = manager or RTSPManager(
+            on_frame=self.process_packet,
+            on_status=self._on_status,
+        )
+        self.running = False
+        self.cameras: list[CameraConfig] = []
 
     def sync_targets(self) -> None:
         try:
@@ -55,12 +61,26 @@ class SurveillanceNode:
 
     def start(self, cameras: list[CameraConfig]) -> None:
         self.sync_targets()
+        self.cameras = list(cameras)
         self.manager.configure(cameras)
         self.manager.start_all()
+        self.running = True
         self._emit("status", message=f"Scanning {len(cameras)} feeds")
 
     def stop(self) -> None:
         self.manager.stop_all()
+        self.running = False
+
+    def reload_cameras(self, cameras: list[CameraConfig]) -> None:
+        self.cameras = list(cameras)
+        if not self.running:
+            self.manager.configure(cameras)
+            self._emit("status", message=f"Loaded {len(cameras)} configured feeds")
+            return
+        self.manager.stop_all()
+        self.manager.configure(cameras)
+        self.manager.start_all()
+        self._emit("status", message=f"Reloaded {len(cameras)} feeds")
 
     def process_packet(self, packet: FramePacket) -> None:
         self._emit_thumbnail(packet)
@@ -104,6 +124,7 @@ class SurveillanceNode:
                 person_name=person_name,
                 camera_id=camera_id,
                 score=score,
+                thumbnail_jpg=face_payload,
                 alert_id=alert.get("sighting_id"),
             )
             self._emit("status", message=f"Match reported for {person_name} on {camera_id}")

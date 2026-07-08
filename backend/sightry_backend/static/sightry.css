@@ -68,7 +68,9 @@ nav {
 }
 
 article,
-table {
+table,
+.panel,
+.filters {
   background: #0d1622;
   border: 1px solid #263241;
   border-radius: 8px;
@@ -94,6 +96,35 @@ table {
   overflow: hidden;
 }
 
+.panel,
+.filters {
+  margin-bottom: 16px;
+  padding: 14px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  color: #aab8c8;
+  font-size: 13px;
+}
+
+input,
+textarea {
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #071018;
+  color: #e5edf6;
+  padding: 7px 9px;
+}
+
 th,
 td {
   border-bottom: 1px solid #263241;
@@ -106,3 +137,18 @@ th {
   font-size: 13px;
 }
 
+.thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+button {
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #111f2e;
+  color: #e5edf6;
+  padding: 7px 10px;
+}

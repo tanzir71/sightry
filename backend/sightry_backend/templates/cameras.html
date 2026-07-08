@@ -1,8 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>Cameras</h1>
+  <section class="panel">
+    <h2>Add camera</h2>
+    <form hx-post="/api/cameras" hx-ext="json-enc" hx-swap="none">
+      <label>ID <input name="id" required></label>
+      <label>Name <input name="name" required></label>
+      <label>Source <input name="source" required></label>
+      <label>Sample <input type="number" name="sample_every_n" value="5" min="1"></label>
+      <label><input type="checkbox" name="enabled" checked> Enabled</label>
+      <button type="submit">Add camera</button>
+    </form>
+  </section>
   <table>
-    <thead><tr><th>Name</th><th>Source</th><th>Status</th><th>Sample</th></tr></thead>
+    <thead><tr><th>Name</th><th>Source</th><th>Status</th><th>Sample</th><th>Actions</th></tr></thead>
     <tbody>
       {% for camera in cameras %}
         <tr>
@@ -10,9 +21,25 @@
           <td>{{ camera.source }}</td>
           <td>{{ camera.status }}</td>
           <td>{{ camera.sample_every_n }}</td>
+          <td>
+            <form hx-patch="/api/cameras/{{ camera.camera_id }}" hx-ext="json-enc" hx-swap="none">
+              <input name="name" value="{{ camera.name }}">
+              <input name="source" value="{{ camera.source }}">
+              <input type="number" name="sample_every_n" value="{{ camera.sample_every_n }}" min="1">
+              <input type="hidden" name="enabled" value="{{ camera.enabled }}">
+              <button type="submit">Edit</button>
+            </form>
+            <form hx-post="/api/cameras/{{ camera.camera_id }}/enable" hx-ext="json-enc" hx-swap="none">
+              <input type="hidden" name="enabled" value="true">
+              <button type="submit">Enable</button>
+            </form>
+            <form hx-post="/api/cameras/{{ camera.camera_id }}/enable" hx-ext="json-enc" hx-swap="none">
+              <input type="hidden" name="enabled" value="false">
+              <button type="submit">Disable</button>
+            </form>
+          </td>
         </tr>
       {% endfor %}
     </tbody>
   </table>
 {% endblock %}
-

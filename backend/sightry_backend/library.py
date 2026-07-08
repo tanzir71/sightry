@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -58,6 +59,13 @@ class LibraryScanner:
                 continue
 
             person = self.repository.get_or_create_person(person_name)  # type: ignore[attr-defined]
+            self.repository.delete_reference_photo_by_path(str(path))  # type: ignore[attr-defined]
+            if len(self.repository.list_reference_photos(person.person_id)) >= 5:  # type: ignore[attr-defined]
+                skipped += 1
+                entries.append(
+                    ScanEntry(path, person_name, "skipped", "person already has 5 photos")
+                )
+                continue
             photo = self.repository.add_reference_photo(
                 ReferencePhotoCreate(
                     person_id=person.person_id,
@@ -76,3 +84,25 @@ class LibraryScanner:
         for pattern in ("*.jpg", "*.jpeg", "*.png"):
             paths.extend(self.library_dir.glob(f"*/*{pattern.removeprefix('*')}"))
         return paths
+
+
+class LibraryScanService:
+    def __init__(self, scanner: LibraryScanner, *, interval_seconds: float = 30.0) -> None:
+        self.scanner = scanner
+        self.interval_seconds = interval_seconds
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="sightry-library-scan", daemon=True)
+
+    def start(self) -> None:
+        if not self._thread.is_alive():
+            self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            self.scanner.scan_once()
+            self._stop.wait(self.interval_seconds)

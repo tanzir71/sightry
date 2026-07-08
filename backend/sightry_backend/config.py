@@ -22,6 +22,7 @@ class Settings:
     match_threshold: float
     cooldown_seconds: int
     store_crops: bool
+    library_scan_interval_seconds: float = 30.0
 
     @classmethod
     def from_env(cls, *, testing: bool = False) -> Settings:
@@ -45,6 +46,7 @@ class Settings:
             match_threshold=float(_env("MATCH_THRESHOLD", "0.45")),
             cooldown_seconds=int(_env("COOLDOWN_SECONDS", "60")),
             store_crops=_env("STORE_CROPS", "true").lower() in {"1", "true", "yes", "on"},
+            library_scan_interval_seconds=float(_env("LIBRARY_SCAN_INTERVAL_SECONDS", "30")),
         )
 
 

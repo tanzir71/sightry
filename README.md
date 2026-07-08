@@ -6,8 +6,11 @@ Sightry is a local-first desktop face-matching app for a single Windows machine.
 
 - Adds cameras from RTSP URLs, webcam indexes, video files, or `mock:synthetic`.
 - Maintains `library/<Person Name>/*.jpg` reference photos.
+- Scans the library folder in the background every 30 seconds by default.
 - Serves a local FastAPI dashboard at `http://127.0.0.1:8420`.
+- Provides dashboard CRUD for people, reference photos, cameras, and event cleanup.
 - Syncs local targets to the desktop matcher through `GET /targets`.
+- Hot-reloads desktop camera workers when `cameras.yaml` changes.
 - Debounces alerts so a person must match in 2 of the last 3 sampled frames.
 - Enforces a per-person alert cooldown.
 - Stores sightings and optional cropped match thumbnails under `~/.sightry`.
@@ -30,6 +33,15 @@ python -m pip install insightface --no-build-isolation
 ```
 
 If InsightFace or the `buffalo_l` model cannot load, Sightry falls back to the deterministic mock embedder and shows a warning in the API/dashboard.
+
+Manual model download target:
+
+```powershell
+# Download buffalo_l.zip from:
+# https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip
+# Extract it under:
+$env:SIGHTRY_MODEL_DIR="$HOME\.sightry\models"
+```
 
 ## Run
 
@@ -68,6 +80,17 @@ Sightry reads `SIGHTRY_*` environment variables and accepts legacy `AMBERMESH_*`
 - `SIGHTRY_MATCH_THRESHOLD`, default `0.45`
 - `SIGHTRY_COOLDOWN_SECONDS`, default `60`
 - `SIGHTRY_STORE_CROPS`, default `true`
+- `SIGHTRY_LIBRARY_SCAN_INTERVAL_SECONDS`, default `30`
+
+## Dashboard API
+
+- `POST /api/people`, `PATCH /api/people/{person_id}`, `DELETE /api/people/{person_id}`
+- `GET /api/people/{person_id}/photos`, `POST /api/people/{person_id}/photos`, `DELETE /api/people/{person_id}/photos/{photo_id}`
+- `GET /api/cameras`, `POST /api/cameras`, `PATCH /api/cameras/{camera_id}`, `POST /api/cameras/{camera_id}/enable`, `DELETE /api/cameras/{camera_id}`
+- `GET /api/sightings?person_id=&camera_id=&date_from=&date_to=`
+- `GET /api/sightings/{sighting_id}/crop`
+- `POST /api/people/{person_id}/sightings/delete`
+- `POST /api/library/scan`
 
 ## Verify
 
@@ -76,4 +99,3 @@ python -m pytest
 python -m ruff check .
 python -m ruff format --check .
 ```
-

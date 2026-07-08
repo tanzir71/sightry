@@ -2,24 +2,35 @@ from __future__ import annotations
 
 import base64
 import hashlib
-from datetime import datetime
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import date, datetime
 from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, status
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, Field
 
-from .cameras import CameraConfig, load_cameras, upsert_camera
+from .cameras import (
+    CameraConfig,
+    delete_camera,
+    load_cameras,
+    set_camera_enabled,
+    update_camera,
+    upsert_camera,
+)
 from .config import Settings
 from .embedding import create_embedding_provider, decode_base64_image
-from .library import LibraryScanner
+from .library import LibraryScanner, LibraryScanService
 from .models import (
     Person,
     PersonCreate,
     PersonPhotoUpload,
     PersonProfileCreate,
+    ReferencePhoto,
     ReferencePhotoCreate,
     Sighting,
     SightingCreate,
@@ -28,6 +39,28 @@ from .models import (
 from .repository import Repository, create_repository
 
 PACKAGE_DIR = Path(__file__).parent
+MAX_REFERENCE_PHOTOS = 5
+
+
+class PersonUpdate(BaseModel):
+    display_name: str | None = Field(default=None, min_length=1, max_length=160)
+    active: bool | None = None
+
+
+class ReferencePhotoUpload(BaseModel):
+    file_name: str | None = Field(default=None, max_length=180)
+    face_photo_jpg_base64: str = Field(min_length=1)
+
+
+class CameraEnableRequest(BaseModel):
+    enabled: bool
+
+
+class CameraUpdateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=160)
+    source: str | int
+    enabled: bool = True
+    sample_every_n: int = Field(default=5, ge=1)
 
 
 def create_app(
@@ -45,13 +78,30 @@ def create_app(
         model_dir=resolved_settings.model_dir,
     )
     provider = provider_bundle.provider
+    library_scan_service = LibraryScanService(
+        LibraryScanner(
+            repository=repo,
+            embedding_provider=provider,
+            library_dir=resolved_settings.library_dir,
+        ),
+        interval_seconds=resolved_settings.library_scan_interval_seconds,
+    )
 
-    app = FastAPI(title="Sightry", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
+        app_instance.state.library_scan_service.start()
+        try:
+            yield
+        finally:
+            app_instance.state.library_scan_service.stop()
+
+    app = FastAPI(title="Sightry", version="0.1.0", lifespan=lifespan)
     app.state.settings = resolved_settings
     app.state.repository = repo
     app.state.embedding_provider = provider
     app.state.embedder_mode = provider_bundle.mode
     app.state.embedder_warning = provider_bundle.warning
+    app.state.library_scan_service = library_scan_service
 
     templates = Jinja2Templates(directory=str(PACKAGE_DIR / "templates"))
     app.mount("/static", StaticFiles(directory=str(PACKAGE_DIR / "static")), name="static")
@@ -87,9 +137,22 @@ def create_app(
         request: Request,
         person_id: str | None = None,
         camera_id: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
     ):
         context = _template_context(request, repo, resolved_settings, provider_bundle.warning)
-        context["sightings"] = repo.list_sightings(person_id=person_id, camera_id=camera_id)
+        context["sightings"] = repo.list_sightings(
+            person_id=person_id,
+            camera_id=camera_id,
+            date_from=date_from,
+            date_to=date_to,
+        )
+        context["filters"] = {
+            "person_id": person_id or "",
+            "camera_id": camera_id or "",
+            "date_from": date_from.isoformat() if date_from else "",
+            "date_to": date_to.isoformat() if date_to else "",
+        }
         return templates.TemplateResponse(request, "events.html", context)
 
     @app.get("/cameras", response_class=HTMLResponse)
@@ -101,6 +164,72 @@ def create_app(
     @app.post("/api/people", response_model=Person, status_code=status.HTTP_201_CREATED)
     def create_person_from_photo(upload: PersonPhotoUpload) -> Person:
         return _create_person_with_photo(upload, repo, provider, resolved_settings)
+
+    @app.patch("/api/people/{person_id}", response_model=Person)
+    def update_person(person_id: str, update: PersonUpdate) -> Person:
+        try:
+            return repo.update_person(
+                person_id,
+                display_name=update.display_name,
+                active=update.active,
+            )
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="person not found",
+            ) from exc
+
+    @app.delete("/api/people/{person_id}")
+    def delete_person(person_id: str) -> dict[str, int | bool]:
+        crop_paths = [
+            Path(sighting.crop_path)
+            for sighting in repo.list_sightings(person_id=person_id)
+            if sighting.crop_path
+        ]
+        deleted_crop_count = _delete_crop_paths(crop_paths)
+        repo.delete_person(person_id)
+        return {"deleted": True, "deleted_crop_count": deleted_crop_count}
+
+    @app.get("/api/people/{person_id}/photos")
+    def list_person_photos(person_id: str) -> dict[str, list[dict]]:
+        return {
+            "photos": [
+                photo.model_dump(mode="json") for photo in repo.list_reference_photos(person_id)
+            ]
+        }
+
+    @app.post(
+        "/api/people/{person_id}/photos",
+        status_code=status.HTTP_201_CREATED,
+    )
+    def add_person_photo(person_id: str, upload: ReferencePhotoUpload) -> dict[str, object]:
+        person = repo.get_person(person_id)
+        if person is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="person not found",
+            )
+        if len(repo.list_reference_photos(person_id)) >= MAX_REFERENCE_PHOTOS:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Each person must have 1-5 reference photos",
+            )
+        photo = _add_reference_photo_for_person(
+            person,
+            upload.face_photo_jpg_base64,
+            upload.file_name,
+            repo,
+            provider,
+            resolved_settings,
+        )
+        return {"photo": photo.model_dump(mode="json")}
+
+    @app.delete("/api/people/{person_id}/photos/{photo_id}")
+    def delete_person_photo(person_id: str, photo_id: str) -> dict[str, bool]:
+        removed = repo.delete_reference_photo(person_id, photo_id)
+        if not removed:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="photo not found")
+        return {"deleted": True}
 
     @app.post("/profiles", response_model=Person, status_code=status.HTTP_201_CREATED)
     def create_profile(profile: PersonProfileCreate) -> Person:
@@ -126,6 +255,44 @@ def create_app(
     def create_camera(camera: CameraConfig) -> CameraConfig:
         return upsert_camera(resolved_settings.camera_config_path, camera)
 
+    @app.patch("/api/cameras/{camera_id}")
+    def patch_camera(camera_id: str, camera: CameraUpdateRequest) -> CameraConfig:
+        try:
+            return update_camera(
+                resolved_settings.camera_config_path,
+                camera_id,
+                CameraConfig(id=camera_id, **camera.model_dump()),
+            )
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="camera not found",
+            ) from exc
+
+    @app.post("/api/cameras/{camera_id}/enable")
+    def enable_camera(camera_id: str, request: CameraEnableRequest) -> CameraConfig:
+        try:
+            return set_camera_enabled(
+                resolved_settings.camera_config_path,
+                camera_id,
+                request.enabled,
+            )
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="camera not found",
+            ) from exc
+
+    @app.delete("/api/cameras/{camera_id}")
+    def remove_camera(camera_id: str) -> dict[str, bool]:
+        deleted = delete_camera(resolved_settings.camera_config_path, camera_id)
+        if not deleted:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="camera not found",
+            )
+        return {"deleted": True}
+
     @app.post("/alerts", response_model=Sighting, status_code=status.HTTP_201_CREATED)
     def create_alert(sighting: SightingCreate) -> Sighting:
         crop_path = _store_crop_if_enabled(sighting, resolved_settings)
@@ -141,13 +308,29 @@ def create_app(
     def api_sightings(
         person_id: str | None = None,
         camera_id: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
     ) -> dict[str, list[dict]]:
         return {
             "sightings": [
                 sighting.model_dump(mode="json")
-                for sighting in repo.list_sightings(person_id=person_id, camera_id=camera_id)
+                for sighting in repo.list_sightings(
+                    person_id=person_id,
+                    camera_id=camera_id,
+                    date_from=date_from,
+                    date_to=date_to,
+                )
             ]
         }
+
+    @app.get("/api/sightings/{sighting_id}/crop")
+    def sighting_crop(sighting_id: str) -> FileResponse:
+        for sighting in repo.list_sightings():
+            if sighting.sighting_id == sighting_id and sighting.crop_path:
+                crop_path = Path(sighting.crop_path)
+                if crop_path.exists():
+                    return FileResponse(crop_path, media_type="image/jpeg")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="crop not found")
 
     @app.post("/api/people/{person_id}/sightings/delete")
     def delete_sightings_for_person(person_id: str) -> dict[str, int]:
@@ -215,19 +398,73 @@ def _create_person_with_photo(
     person = repo.create_person(
         PersonCreate(display_name=upload.display_name, active=upload.active)
     )
-    photo_dir = settings.library_dir / upload.display_name
+    _store_reference_photo(
+        person=person,
+        file_name=f"{person.person_id}.jpg",
+        image_bytes=image_bytes,
+        embedding=faces[0].embedding,
+        repo=repo,
+        settings=settings,
+    )
+    return person
+
+
+def _add_reference_photo_for_person(
+    person: Person,
+    face_photo_jpg_base64: str,
+    file_name: str | None,
+    repo: Repository,
+    provider,
+    settings: Settings,
+) -> ReferencePhoto:
+    try:
+        image_bytes = decode_base64_image(face_photo_jpg_base64)
+        faces = provider.detect_image_bytes(image_bytes)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if len(faces) != 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Expected exactly one face, found {len(faces)}",
+        )
+    generated_name = (
+        file_name
+        or f"{person.person_id}-{len(repo.list_reference_photos(person.person_id)) + 1}.jpg"
+    )
+    return _store_reference_photo(
+        person=person,
+        file_name=generated_name,
+        image_bytes=image_bytes,
+        embedding=faces[0].embedding,
+        repo=repo,
+        settings=settings,
+    )
+
+
+def _store_reference_photo(
+    *,
+    person: Person,
+    file_name: str,
+    image_bytes: bytes,
+    embedding: list[float],
+    repo: Repository,
+    settings: Settings,
+) -> ReferencePhoto:
+    safe_file_name = Path(file_name).name or f"{person.person_id}.jpg"
+    photo_dir = settings.library_dir / person.display_name
     photo_dir.mkdir(parents=True, exist_ok=True)
-    photo_path = photo_dir / f"{person.person_id}.jpg"
+    photo_path = photo_dir / safe_file_name
     photo_path.write_bytes(image_bytes)
-    photo = repo.add_reference_photo(  # type: ignore[attr-defined]
+    repo.delete_reference_photo_by_path(str(photo_path))
+    photo = repo.add_reference_photo(
         ReferencePhotoCreate(
             person_id=person.person_id,
             file_path=str(photo_path),
             sha256=hashlib.sha256(image_bytes).hexdigest(),
         )
     )
-    repo.add_embedding(person.person_id, photo.photo_id, faces[0].embedding)  # type: ignore[attr-defined]
-    return person
+    repo.add_embedding(person.person_id, photo.photo_id, embedding)
+    return photo
 
 
 def _store_crop_if_enabled(sighting: SightingCreate, settings: Settings) -> Path | None:
@@ -244,6 +481,18 @@ def _store_crop_if_enabled(sighting: SightingCreate, settings: Settings) -> Path
     path = settings.sightings_dir / f"{timestamp}-{sighting.person_id}-{sighting.camera_id}.jpg"
     path.write_bytes(crop)
     return path
+
+
+def _delete_crop_paths(paths: list[Path]) -> int:
+    deleted = 0
+    for path in paths:
+        try:
+            if path.exists():
+                path.unlink()
+                deleted += 1
+        except OSError:
+            continue
+    return deleted
 
 
 def _safe_timestamp(value: datetime) -> str:

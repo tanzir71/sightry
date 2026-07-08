@@ -4,7 +4,7 @@ import math
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
@@ -185,8 +185,8 @@ def load_camera_config(path: Path) -> list[CameraConfig]:
     cameras = payload.get("cameras", payload if isinstance(payload, list) else [])
     return [
         CameraConfig(
-            camera_id=item["camera_id"],
-            name=item.get("name", item["camera_id"]),
+            camera_id=item.get("camera_id") or item["id"],
+            name=item.get("name", item.get("camera_id") or item["id"]),
             source=item["source"],
             enabled=bool(item.get("enabled", True)),
             sample_every_n=int(item.get("sample_every_n", 5)),
@@ -201,10 +201,37 @@ def save_camera_config(path: Path, cameras: list[CameraConfig]) -> None:
     payload = {
         "cameras": [
             {
-                **asdict(camera),
+                "id": camera.camera_id,
+                "name": camera.name,
+                "source": camera.source,
+                "enabled": camera.enabled,
+                "sample_every_n": camera.sample_every_n,
                 "status": camera.status.value,
             }
             for camera in cameras
         ]
     }
     path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+
+
+class CameraConfigWatcher:
+    def __init__(self, path: Path, on_change: Callable[[list[CameraConfig]], None]) -> None:
+        self.path = path
+        self.on_change = on_change
+        self._last_mtime: float | None = None
+
+    def poll(self) -> bool:
+        if not self.path.exists():
+            if self._last_mtime is None:
+                return False
+            self._last_mtime = None
+            self.on_change([])
+            return True
+
+        mtime = self.path.stat().st_mtime
+        if self._last_mtime == mtime:
+            return False
+
+        self._last_mtime = mtime
+        self.on_change(load_camera_config(self.path))
+        return True

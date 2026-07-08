@@ -3,13 +3,13 @@
 1. Install dependencies with `python -m pip install -e ".[dev]"`.
 2. Start the backend with `$env:SIGHTRY_EMBEDDER="mock"; python -m sightry_backend`.
 3. Open `http://127.0.0.1:8420` and confirm the Sightry dashboard renders.
-4. Create a person through `POST /api/people` or by placing a JPG under `~/.sightry/library/<Person Name>/`.
-5. Trigger a library scan with `POST /api/library/scan`.
-6. Confirm `GET /targets` returns the person name and embeddings.
-7. Add a mock camera with `POST /api/cameras` using source `mock:synthetic`.
+4. Open `/people`, create a person, add up to five photos, rename the person, and confirm the sixth photo is rejected.
+5. Place a JPG under `~/.sightry/library/<Person Name>/` and confirm the background scan or `POST /api/library/scan` ingests it once per path.
+6. Confirm `GET /targets` returns the person name and grouped embeddings.
+7. Open `/cameras`, add a mock camera with source `mock:synthetic`, edit it, disable it, then enable it.
 8. Start the desktop node with `sightry-client --camera mock:synthetic`.
-9. Confirm the desktop feed status changes from `CONNECTING` to `LIVE`.
-10. Confirm match events appear once debounce is satisfied and are suppressed during cooldown.
-11. Confirm `GET /api/sightings` lists the alert and the cropped thumbnail path exists when crop storage is enabled.
-12. Stop the desktop node and backend; confirm no raw frame or video files were written.
-
+9. Confirm the desktop feed status changes from `CONNECTING` to `LIVE`, and Start/Stop All controls work.
+10. Edit `~/.sightry/cameras.yaml` and confirm the desktop worker reloads without restarting the app.
+11. Confirm match events appear once debounce is satisfied, show thumbnail popups, and are suppressed during cooldown.
+12. Open `/events`, filter by person/camera/date, open a crop thumbnail, and use "delete all for person".
+13. Stop the desktop node and backend; confirm no raw frame or video files were written.

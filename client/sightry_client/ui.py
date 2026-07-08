@@ -10,7 +10,8 @@ from PIL import Image
 
 from .api import BackendClient
 from .cache import TargetCache
-from .config import ClientSettings
+from .camera import CameraConfigWatcher
+from .config import ClientRuntimeSettings, ClientSettings
 from .inference import LocalInferenceEngine
 from .matching import DebouncedAlertGate, MatchEngine
 from .node import SurveillanceNode, UiEvent
@@ -30,6 +31,13 @@ class SightryDashboard(ctk.CTk):
         self.events: queue.Queue[UiEvent] = queue.Queue()
         self.thumbnail_labels: dict[str, ctk.CTkLabel] = {}
         self.status_badges: dict[str, ctk.CTkLabel] = {}
+        self.runtime_settings = ClientRuntimeSettings(
+            threshold=settings.match_threshold,
+            cooldown_seconds=settings.cooldown_seconds,
+            store_crops=settings.store_crops,
+            embedder_mode=settings.embedder,
+        )
+        self.camera_watcher = CameraConfigWatcher(settings.camera_config_path, self._reload_cameras)
 
         self.node = SurveillanceNode(
             backend=BackendClient(settings.backend_url),
@@ -44,7 +52,8 @@ class SightryDashboard(ctk.CTk):
 
         self._build_layout()
         self.after(100, self._drain_events)
-        self.after(200, lambda: self.node.start(settings.cameras))
+        self.after(200, self._start_all)
+        self.after(1000, self._poll_camera_config)
 
     def _build_layout(self) -> None:
         self.grid_columnconfigure(0, weight=1)
@@ -62,10 +71,22 @@ class SightryDashboard(ctk.CTk):
         )
         ctk.CTkButton(
             header,
+            text="Start All",
+            width=96,
+            command=self._start_all,
+        ).grid(row=0, column=2, padx=(10, 4), pady=12)
+        ctk.CTkButton(
+            header,
+            text="Stop All",
+            width=96,
+            command=self._stop_all,
+        ).grid(row=0, column=3, padx=4, pady=12)
+        ctk.CTkButton(
+            header,
             text="Dashboard",
             width=110,
             command=lambda: webbrowser.open(self.settings.dashboard_url),
-        ).grid(row=0, column=2, padx=20, pady=12)
+        ).grid(row=0, column=4, padx=20, pady=12)
 
         self.feed_frame = ctk.CTkFrame(self, corner_radius=0, fg_color="#071018")
         self.feed_frame.grid(row=1, column=0, sticky="nsew")
@@ -102,14 +123,32 @@ class SightryDashboard(ctk.CTk):
         self.history = ctk.CTkTextbox(sidebar, height=280, fg_color="#020617", text_color="#f9fafb")
         self.history.pack(fill="both", expand=True, padx=16, pady=(0, 16))
         settings_text = (
-            f"Embedder: {self.settings.embedder.upper()}\n"
-            f"Threshold: {self.settings.match_threshold:.2f}\n"
-            f"Cooldown: {self.settings.cooldown_seconds}s\n"
-            f"Store crops: {self.settings.store_crops}"
+            f"Embedder: {self.runtime_settings.embedder_label}\n"
+            f"Cooldown: {self.runtime_settings.cooldown_seconds}s"
         )
         ctk.CTkLabel(sidebar, text=settings_text, justify="left", text_color="#cbd5e1").pack(
             anchor="w", padx=16, pady=(0, 16)
         )
+        ctk.CTkLabel(sidebar, text="Threshold", text_color="#cbd5e1").pack(
+            anchor="w", padx=16, pady=(0, 4)
+        )
+        self.threshold_slider = ctk.CTkSlider(
+            sidebar,
+            from_=0.3,
+            to=0.7,
+            number_of_steps=40,
+            command=self._set_threshold,
+        )
+        self.threshold_slider.set(self.runtime_settings.threshold)
+        self.threshold_slider.pack(fill="x", padx=16, pady=(0, 12))
+        self.crop_switch = ctk.CTkSwitch(
+            sidebar,
+            text="Store alert crops",
+            command=self._toggle_store_crops,
+        )
+        if self.runtime_settings.store_crops:
+            self.crop_switch.select()
+        self.crop_switch.pack(anchor="w", padx=16, pady=(0, 16))
         ctk.CTkLabel(sidebar, text="Status", font=("Segoe UI", 18, "bold")).pack(
             anchor="w", padx=16, pady=(0, 8)
         )
@@ -126,6 +165,7 @@ class SightryDashboard(ctk.CTk):
                 self._append_status(str(event.payload["message"]))
             elif event.kind == "match":
                 self._append_match(event.payload)
+                self._show_match_popup(event.payload)
             elif event.kind == "thumbnail":
                 self._update_thumbnail(str(event.payload["camera_id"]), event.payload["jpg"])
             elif event.kind == "camera_status":
@@ -133,6 +173,21 @@ class SightryDashboard(ctk.CTk):
                     str(event.payload["camera_id"]), str(event.payload["status"])
                 )
         self.after(100, self._drain_events)
+
+    def _start_all(self) -> None:
+        if not self.node.running:
+            self.node.start(self.settings.cameras)
+
+    def _stop_all(self) -> None:
+        self.node.stop()
+
+    def _reload_cameras(self, cameras) -> None:
+        self.settings = self.settings.__class__(**{**self.settings.__dict__, "cameras": cameras})
+        self.node.reload_cameras(cameras)
+
+    def _poll_camera_config(self) -> None:
+        self.camera_watcher.poll()
+        self.after(1000, self._poll_camera_config)
 
     def _append_status(self, message: str) -> None:
         self.status.insert("1.0", f"{datetime.now().strftime('%H:%M:%S')}  {message}\n")
@@ -144,6 +199,31 @@ class SightryDashboard(ctk.CTk):
             f"{float(payload['score']):.3f}\n"
         )
         self.history.insert("1.0", line)
+
+    def _set_threshold(self, value: float) -> None:
+        self.runtime_settings = self.runtime_settings.with_threshold(float(value))
+        self.node.matcher.threshold = self.runtime_settings.threshold
+
+    def _toggle_store_crops(self) -> None:
+        self.runtime_settings = self.runtime_settings.with_store_crops(bool(self.crop_switch.get()))
+
+    def _show_match_popup(self, payload: dict) -> None:
+        jpg = payload.get("thumbnail_jpg")
+        if not isinstance(jpg, bytes):
+            return
+        popup = ctk.CTkToplevel(self)
+        popup.title("Sightry Match")
+        popup.geometry("360x280")
+        image = Image.open(io.BytesIO(jpg))
+        ctk_image = ctk.CTkImage(light_image=image, dark_image=image, size=(220, 220))
+        label = ctk.CTkLabel(
+            popup,
+            image=ctk_image,
+            text=f"{payload.get('person_name', 'Match')} on {payload.get('camera_id', '')}",
+            compound="top",
+        )
+        label.image = ctk_image
+        label.pack(fill="both", expand=True, padx=16, pady=16)
 
     def _update_thumbnail(self, camera_id: str, jpg: object) -> None:
         if not isinstance(jpg, bytes) or camera_id not in self.thumbnail_labels:

@@ -1,13 +1,41 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>People</h1>
+  <section class="panel">
+    <h2>Add person</h2>
+    <form hx-post="/api/people" hx-ext="json-enc" hx-swap="none">
+      <label>Name <input name="display_name" required></label>
+      <label>Photo base64 <textarea name="face_photo_jpg_base64" required></textarea></label>
+      <button type="submit">Add person</button>
+    </form>
+  </section>
   <table>
-    <thead><tr><th>Name</th><th>ID</th><th>Active</th></tr></thead>
+    <thead><tr><th>Name</th><th>ID</th><th>Active</th><th>Photos</th><th>Actions</th></tr></thead>
     <tbody>
       {% for person in people %}
-        <tr><td>{{ person.display_name }}</td><td>{{ person.person_id }}</td><td>{{ person.active }}</td></tr>
+        <tr>
+          <td>{{ person.display_name }}</td>
+          <td>{{ person.person_id }}</td>
+          <td>{{ person.active }}</td>
+          <td>
+            <form hx-post="/api/people/{{ person.person_id }}/photos" hx-ext="json-enc" hx-swap="none">
+              <input name="file_name" placeholder="photo.jpg">
+              <textarea name="face_photo_jpg_base64" placeholder="JPG base64"></textarea>
+              <button type="submit">Add photo</button>
+            </form>
+          </td>
+          <td>
+            <form hx-patch="/api/people/{{ person.person_id }}" hx-ext="json-enc" hx-swap="none">
+              <input name="display_name" value="{{ person.display_name }}">
+              <input type="hidden" name="active" value="{{ person.active }}">
+              <button type="submit">Rename</button>
+            </form>
+            <form hx-delete="/api/people/{{ person.person_id }}" hx-swap="none">
+              <button type="submit">Delete person</button>
+            </form>
+          </td>
+        </tr>
       {% endfor %}
     </tbody>
   </table>
 {% endblock %}
-

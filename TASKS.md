@@ -31,8 +31,10 @@ Source spec: `SPEC-sightry-v1.md`
 ## Phase 3 - Person Library
 
 - [x] Ingest `library/<Person Name>/*.jpg` through mtime-based scan.
+- [x] Run background library scans every 30 seconds by default.
 - [x] Skip images with zero or multiple detected faces and log reason.
-- [x] Add dashboard CRUD for people and photos.
+- [x] Add dashboard CRUD for people and 1-5 reference photos.
+- [x] Rename/delete people and remove related sighting crops on delete.
 - [x] Serve `GET /targets` grouped by person with embeddings.
 
 ## Phase 4 - Cameras
@@ -41,6 +43,7 @@ Source spec: `SPEC-sightry-v1.md`
 - [x] Support RTSP, integer webcam indexes, file paths, and `mock:` sources.
 - [x] Add reconnect with exponential backoff and status transitions.
 - [x] Add dashboard camera create/edit/enable/disable routes.
+- [x] Hot-reload desktop workers from camera config changes.
 
 ## Phase 5 - Alerts and Sightings
 
@@ -48,12 +51,14 @@ Source spec: `SPEC-sightry-v1.md`
 - [x] Enforce per-person cooldown.
 - [x] Store sightings in SQLite and save crops when enabled.
 - [x] Add events page with filters and delete-all-for-person.
+- [x] Add sighting crop thumbnail route and dashboard thumbnails.
 - [x] Preserve privacy invariant: no raw frames or non-match crops persisted.
 
 ## Phase 6 - Desktop UI and Polish
 
 - [x] Rebrand all user-facing strings to Sightry.
 - [x] Add desktop status badges, dashboard link, settings controls, and embedder indicator.
+- [x] Add Start/Stop All controls and match thumbnail popups.
 - [x] Update README with setup, models, RTSP examples, and privacy notes.
 - [x] Add `docs/SMOKE_TEST.md`.
 - [x] Run `pytest`, `ruff check`, and `ruff format --check`.

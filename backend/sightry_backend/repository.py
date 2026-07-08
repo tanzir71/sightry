@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 from threading import Lock
 from typing import Protocol
@@ -24,7 +24,25 @@ from .models import (
 class Repository(Protocol):
     def create_person(self, person: PersonCreate) -> Person: ...
 
+    def get_person(self, person_id: str) -> Person | None: ...
+
+    def update_person(
+        self,
+        person_id: str,
+        *,
+        display_name: str | None = None,
+        active: bool | None = None,
+    ) -> Person: ...
+
+    def delete_person(self, person_id: str) -> None: ...
+
     def list_people(self) -> list[Person]: ...
+
+    def list_reference_photos(self, person_id: str) -> list[ReferencePhoto]: ...
+
+    def delete_reference_photo(self, person_id: str, photo_id: str) -> bool: ...
+
+    def delete_reference_photo_by_path(self, file_path: str) -> None: ...
 
     def list_active_targets(self) -> list[TargetPerson]: ...
 
@@ -35,6 +53,8 @@ class Repository(Protocol):
         *,
         person_id: str | None = None,
         camera_id: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
     ) -> list[Sighting]: ...
 
 
@@ -73,6 +93,31 @@ class InMemoryRepository:
                     return person
         return self.create_person(PersonCreate(display_name=display_name))
 
+    def get_person(self, person_id: str) -> Person | None:
+        with self._lock:
+            return self._people.get(person_id)
+
+    def update_person(
+        self,
+        person_id: str,
+        *,
+        display_name: str | None = None,
+        active: bool | None = None,
+    ) -> Person:
+        with self._lock:
+            existing = self._people.get(person_id)
+            if existing is None:
+                raise KeyError(person_id)
+            updated = existing.model_copy(
+                update={
+                    key: value
+                    for key, value in {"display_name": display_name, "active": active}.items()
+                    if value is not None
+                }
+            )
+            self._people[person_id] = updated
+            return updated
+
     def list_people(self) -> list[Person]:
         with self._lock:
             return sorted(self._people.values(), key=lambda person: person.display_name.lower())
@@ -95,6 +140,36 @@ class InMemoryRepository:
         with self._lock:
             self._photos[created.photo_id] = created
         return created
+
+    def list_reference_photos(self, person_id: str) -> list[ReferencePhoto]:
+        with self._lock:
+            return [
+                photo
+                for photo in self._photos.values()
+                if photo.person_id == person_id and photo.status == "active"
+            ]
+
+    def delete_reference_photo(self, person_id: str, photo_id: str) -> bool:
+        with self._lock:
+            photo = self._photos.get(photo_id)
+            if photo is None or photo.person_id != person_id:
+                return False
+            self._photos.pop(photo_id)
+            self._embeddings = [
+                item
+                for item in self._embeddings
+                if not (item[0] == person_id and item[1] == photo_id)
+            ]
+            return True
+
+    def delete_reference_photo_by_path(self, file_path: str) -> None:
+        with self._lock:
+            photo_ids = [
+                photo_id for photo_id, photo in self._photos.items() if photo.file_path == file_path
+            ]
+            for photo_id in photo_ids:
+                self._photos.pop(photo_id, None)
+            self._embeddings = [item for item in self._embeddings if item[1] not in photo_ids]
 
     def add_embedding(self, person_id: str, photo_id: str, embedding: list[float]) -> None:
         with self._lock:
@@ -130,6 +205,8 @@ class InMemoryRepository:
         *,
         person_id: str | None = None,
         camera_id: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
     ) -> list[Sighting]:
         with self._lock:
             sightings = list(self._sightings)
@@ -137,6 +214,12 @@ class InMemoryRepository:
             sightings = [sighting for sighting in sightings if sighting.person_id == person_id]
         if camera_id is not None:
             sightings = [sighting for sighting in sightings if sighting.camera_id == camera_id]
+        if date_from is not None:
+            start = datetime.combine(date_from, time.min, tzinfo=UTC)
+            sightings = [sighting for sighting in sightings if sighting.timestamp >= start]
+        if date_to is not None:
+            end = datetime.combine(date_to, time.max, tzinfo=UTC)
+            sightings = [sighting for sighting in sightings if sighting.timestamp <= end]
         return sorted(sightings, key=lambda sighting: sighting.timestamp, reverse=True)
 
     def delete_sightings_for_person(self, person_id: str) -> int:
@@ -244,6 +327,38 @@ class SqliteRepository:
             return _person_from_row(row)
         return self.create_person(PersonCreate(display_name=display_name))
 
+    def get_person(self, person_id: str) -> Person | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM people WHERE person_id = ? LIMIT 1",
+                (person_id,),
+            ).fetchone()
+        return None if row is None else _person_from_row(row)
+
+    def update_person(
+        self,
+        person_id: str,
+        *,
+        display_name: str | None = None,
+        active: bool | None = None,
+    ) -> Person:
+        existing = self.get_person(person_id)
+        if existing is None:
+            raise KeyError(person_id)
+        updated = existing.model_copy(
+            update={
+                key: value
+                for key, value in {"display_name": display_name, "active": active}.items()
+                if value is not None
+            }
+        )
+        with self._lock, self._connect() as connection:
+            connection.execute(
+                "UPDATE people SET display_name = ?, active = ? WHERE person_id = ?",
+                (updated.display_name, int(updated.active), person_id),
+            )
+        return updated
+
     def list_people(self) -> list[Person]:
         with self._connect() as connection:
             rows = connection.execute(
@@ -277,6 +392,31 @@ class SqliteRepository:
                 ),
             )
         return created
+
+    def list_reference_photos(self, person_id: str) -> list[ReferencePhoto]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT * FROM reference_photos
+                WHERE person_id = ? AND status = 'active'
+                ORDER BY created_at
+                """,
+                (person_id,),
+            ).fetchall()
+        return [_photo_from_row(row) for row in rows]
+
+    def delete_reference_photo(self, person_id: str, photo_id: str) -> bool:
+        with self._lock, self._connect() as connection:
+            before = connection.total_changes
+            connection.execute(
+                "DELETE FROM reference_photos WHERE person_id = ? AND photo_id = ?",
+                (person_id, photo_id),
+            )
+            return connection.total_changes != before
+
+    def delete_reference_photo_by_path(self, file_path: str) -> None:
+        with self._lock, self._connect() as connection:
+            connection.execute("DELETE FROM reference_photos WHERE file_path = ?", (file_path,))
 
     def add_embedding(self, person_id: str, photo_id: str, embedding: list[float]) -> None:
         vector_blob = np.asarray(embedding, dtype=np.float32).tobytes()
@@ -346,6 +486,8 @@ class SqliteRepository:
         *,
         person_id: str | None = None,
         camera_id: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
     ) -> list[Sighting]:
         clauses: list[str] = []
         params: list[str] = []
@@ -355,6 +497,12 @@ class SqliteRepository:
         if camera_id is not None:
             clauses.append("camera_id = ?")
             params.append(camera_id)
+        if date_from is not None:
+            clauses.append("timestamp >= ?")
+            params.append(datetime.combine(date_from, time.min, tzinfo=UTC).isoformat())
+        if date_to is not None:
+            clauses.append("timestamp <= ?")
+            params.append(datetime.combine(date_to, time.max, tzinfo=UTC).isoformat())
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         with self._connect() as connection:
             rows = connection.execute(
@@ -398,6 +546,18 @@ def _sighting_from_row(row: sqlite3.Row) -> Sighting:
         crop_path=row["crop_path"],
         node_id=row["node_id"],
         received_at=row["received_at"],
+    )
+
+
+def _photo_from_row(row: sqlite3.Row) -> ReferencePhoto:
+    return ReferencePhoto(
+        photo_id=row["photo_id"],
+        person_id=row["person_id"],
+        file_path=row["file_path"],
+        sha256=row["sha256"],
+        status=row["status"],
+        skipped_reason=row["skipped_reason"],
+        created_at=row["created_at"],
     )
 
 
