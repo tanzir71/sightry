@@ -25,6 +25,19 @@ def test_mock_embedding_is_deterministic_normalized_and_512_dimensions():
     assert math.isclose(math.sqrt(sum(value * value for value in first)), 1.0)
 
 
+def test_provider_embed_alias_returns_numpy_vector_for_bytes_and_frames():
+    provider = DeterministicMockEmbeddingProvider()
+    frame = np.zeros((32, 32, 3), dtype=np.uint8)
+
+    from_bytes = provider.embed(b"same-face")
+    from_frame = provider.embed(frame)
+
+    assert isinstance(from_bytes, np.ndarray)
+    assert from_bytes.shape == (EMBEDDING_DIMENSIONS,)
+    assert isinstance(from_frame, np.ndarray)
+    assert from_frame.shape == (EMBEDDING_DIMENSIONS,)
+
+
 def test_mock_provider_detects_one_center_face_from_frame():
     provider = DeterministicMockEmbeddingProvider()
     frame = np.zeros((64, 80, 3), dtype=np.uint8)

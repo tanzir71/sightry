@@ -172,4 +172,6 @@ def test_desktop_ui_exposes_start_stop_settings_and_thumbnail_popup_controls():
     assert "Stop All" in source
     assert "CTkSlider" in source
     assert "CTkSwitch" in source
+    assert "cooldown_entry" in source
+    assert "_set_cooldown" in source
     assert "_show_match_popup" in source

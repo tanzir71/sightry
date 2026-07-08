@@ -3,9 +3,9 @@
   <h1>People</h1>
   <section class="panel">
     <h2>Add person</h2>
-    <form hx-post="/api/people" hx-ext="json-enc" hx-swap="none">
+    <form method="post" action="/api/people/upload" enctype="multipart/form-data">
       <label>Name <input name="display_name" required></label>
-      <label>Photo base64 <textarea name="face_photo_jpg_base64" required></textarea></label>
+      <label>Photo <input type="file" name="photo" accept="image/*" required></label>
       <button type="submit">Add person</button>
     </form>
   </section>
@@ -18,11 +18,17 @@
           <td>{{ person.person_id }}</td>
           <td>{{ person.active }}</td>
           <td>
-            <form hx-post="/api/people/{{ person.person_id }}/photos" hx-ext="json-enc" hx-swap="none">
+            <form method="post" action="/api/people/{{ person.person_id }}/photos/upload" enctype="multipart/form-data">
               <input name="file_name" placeholder="photo.jpg">
-              <textarea name="face_photo_jpg_base64" placeholder="JPG base64"></textarea>
+              <input type="file" name="photo" accept="image/*" required>
               <button type="submit">Add photo</button>
             </form>
+            {% for photo in photos_by_person.get(person.person_id, []) %}
+              <form hx-delete="/api/people/{{ person.person_id }}/photos/{{ photo.photo_id }}" hx-swap="none">
+                <span>{{ photo.file_path }}</span>
+                <button type="submit">Delete photo</button>
+              </form>
+            {% endfor %}
           </td>
           <td>
             <form hx-patch="/api/people/{{ person.person_id }}" hx-ext="json-enc" hx-swap="none">

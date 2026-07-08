@@ -149,6 +149,15 @@ class SightryDashboard(ctk.CTk):
         if self.runtime_settings.store_crops:
             self.crop_switch.select()
         self.crop_switch.pack(anchor="w", padx=16, pady=(0, 16))
+        ctk.CTkLabel(sidebar, text="Cooldown seconds", text_color="#cbd5e1").pack(
+            anchor="w", padx=16, pady=(0, 4)
+        )
+        self.cooldown_entry = ctk.CTkEntry(sidebar)
+        self.cooldown_entry.insert(0, str(self.runtime_settings.cooldown_seconds))
+        self.cooldown_entry.pack(fill="x", padx=16, pady=(0, 8))
+        ctk.CTkButton(sidebar, text="Apply Cooldown", command=self._set_cooldown).pack(
+            anchor="w", padx=16, pady=(0, 16)
+        )
         ctk.CTkLabel(sidebar, text="Status", font=("Segoe UI", 18, "bold")).pack(
             anchor="w", padx=16, pady=(0, 8)
         )
@@ -206,6 +215,16 @@ class SightryDashboard(ctk.CTk):
 
     def _toggle_store_crops(self) -> None:
         self.runtime_settings = self.runtime_settings.with_store_crops(bool(self.crop_switch.get()))
+
+    def _set_cooldown(self) -> None:
+        try:
+            seconds = int(self.cooldown_entry.get())
+        except ValueError:
+            seconds = self.runtime_settings.cooldown_seconds
+        self.runtime_settings = self.runtime_settings.with_cooldown(seconds)
+        self.node.alert_gate.cooldown_seconds = self.runtime_settings.cooldown_seconds
+        self.cooldown_entry.delete(0, "end")
+        self.cooldown_entry.insert(0, str(self.runtime_settings.cooldown_seconds))
 
     def _show_match_popup(self, payload: dict) -> None:
         jpg = payload.get("thumbnail_jpg")

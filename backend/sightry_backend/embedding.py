@@ -37,6 +37,8 @@ class FaceBox:
 
 
 class EmbeddingProvider(Protocol):
+    def embed(self, image: bytes | np.ndarray) -> np.ndarray: ...
+
     def embed_image_bytes(self, image_bytes: bytes) -> list[float]: ...
 
     def detect(self, frame: np.ndarray) -> list[FaceBox]: ...
@@ -73,6 +75,14 @@ class DeterministicMockEmbeddingProvider:
         if magnitude == 0.0:
             return [0.0] * self.dimensions
         return [value / magnitude for value in vector]
+
+    def embed(self, image: bytes | np.ndarray) -> np.ndarray:
+        if isinstance(image, bytes):
+            return np.asarray(self.embed_image_bytes(image), dtype=np.float32)
+        ok, encoded = cv2.imencode(".jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+        if not ok:
+            raise ValueError("image must be encodable")
+        return np.asarray(self.embed_image_bytes(encoded.tobytes()), dtype=np.float32)
 
     def detect(self, frame: np.ndarray) -> list[FaceBox]:
         if frame.size == 0:
@@ -122,6 +132,14 @@ class InsightFaceProvider:
         if len(faces) != 1:
             raise ValueError(f"expected exactly one face, found {len(faces)}")
         return faces[0].embedding
+
+    def embed(self, image: bytes | np.ndarray) -> np.ndarray:
+        if isinstance(image, bytes):
+            return np.asarray(self.embed_image_bytes(image), dtype=np.float32)
+        faces = self.detect(image)
+        if len(faces) != 1:
+            raise ValueError(f"expected exactly one face, found {len(faces)}")
+        return np.asarray(faces[0].embedding, dtype=np.float32)
 
     def detect_image_bytes(self, image_bytes: bytes) -> list[FaceBox]:
         array = np.frombuffer(image_bytes, dtype=np.uint8)

@@ -75,6 +75,8 @@ def test_dashboard_person_crud_photos_limit_and_crop_cleanup(tmp_path):
     assert "Add photo" in people_page
     assert "Rename" in people_page
     assert "Delete person" in people_page
+    assert 'type="file"' in people_page
+    assert "Delete photo" in people_page
 
     remove_photo = client.delete(f"/api/people/{person_id}/photos/{photos[0]['photo_id']}")
     assert remove_photo.status_code == 200
@@ -106,6 +108,29 @@ def test_dashboard_person_crud_photos_limit_and_crop_cleanup(tmp_path):
     assert delete.json()["deleted_crop_count"] == 1
     assert not crop_path.exists()
     assert client.get("/targets").json()["targets"] == []
+
+
+def test_dashboard_accepts_multipart_person_and_photo_uploads(tmp_path):
+    settings = _settings(tmp_path)
+    client = TestClient(create_app(settings=settings))
+
+    created = client.post(
+        "/api/people/upload",
+        data={"display_name": "File Person"},
+        files={"photo": ("face.jpg", b"file-face", "image/jpeg")},
+    )
+
+    assert created.status_code == 201
+    person_id = created.json()["person_id"]
+
+    added = client.post(
+        f"/api/people/{person_id}/photos/upload",
+        data={"file_name": "second.jpg"},
+        files={"photo": ("second.jpg", b"second-face", "image/jpeg")},
+    )
+
+    assert added.status_code == 201
+    assert len(client.get(f"/api/people/{person_id}/photos").json()["photos"]) == 2
 
 
 def test_events_filter_by_person_camera_and_date_with_thumbnail_route(tmp_path):
@@ -193,6 +218,7 @@ def test_camera_dashboard_routes_accept_spec_id_shape_edit_toggle_and_delete(tmp
     assert 'name="source"' in cameras_page
     assert "Enable" in cameras_page
     assert "Disable" in cameras_page
+    assert "Delete camera" in cameras_page
 
     disabled = client.post("/api/cameras/front/enable", json={"enabled": False})
     assert disabled.status_code == 200

@@ -6,9 +6,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
+from typing import Annotated
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -165,6 +166,22 @@ def create_app(
     def create_person_from_photo(upload: PersonPhotoUpload) -> Person:
         return _create_person_with_photo(upload, repo, provider, resolved_settings)
 
+    @app.post("/api/people/upload", response_model=Person, status_code=status.HTTP_201_CREATED)
+    async def create_person_from_upload(
+        display_name: Annotated[str, Form()],
+        photo: Annotated[UploadFile, File()],
+        active: Annotated[bool, Form()] = True,
+    ) -> Person:
+        return _create_person_with_image_bytes(
+            display_name=display_name,
+            active=active,
+            image_bytes=await photo.read(),
+            file_name=photo.filename or "reference.jpg",
+            repo=repo,
+            provider=provider,
+            settings=resolved_settings,
+        )
+
     @app.patch("/api/people/{person_id}", response_model=Person)
     def update_person(person_id: str, update: PersonUpdate) -> Person:
         try:
@@ -223,6 +240,36 @@ def create_app(
             resolved_settings,
         )
         return {"photo": photo.model_dump(mode="json")}
+
+    @app.post(
+        "/api/people/{person_id}/photos/upload",
+        status_code=status.HTTP_201_CREATED,
+    )
+    async def add_person_photo_upload(
+        person_id: str,
+        photo: Annotated[UploadFile, File()],
+        file_name: Annotated[str | None, Form()] = None,
+    ) -> dict[str, object]:
+        person = repo.get_person(person_id)
+        if person is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="person not found",
+            )
+        if len(repo.list_reference_photos(person_id)) >= MAX_REFERENCE_PHOTOS:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Each person must have 1-5 reference photos",
+            )
+        photo_model = _add_reference_photo_bytes_for_person(
+            person,
+            await photo.read(),
+            file_name or photo.filename or "reference.jpg",
+            repo,
+            provider,
+            resolved_settings,
+        )
+        return {"photo": photo_model.model_dump(mode="json")}
 
     @app.delete("/api/people/{person_id}/photos/{photo_id}")
     def delete_person_photo(person_id: str, photo_id: str) -> dict[str, bool]:
@@ -367,9 +414,13 @@ def _template_context(
     settings: Settings,
     warning: str | None,
 ) -> dict[str, object]:
+    people = repo.list_people()
     return {
         "request": request,
-        "people": repo.list_people(),  # type: ignore[attr-defined]
+        "people": people,
+        "photos_by_person": {
+            person.person_id: repo.list_reference_photos(person.person_id) for person in people
+        },
         "targets": repo.list_active_targets(),
         "sightings": repo.list_sightings(),
         "cameras": load_cameras(settings.camera_config_path),
@@ -386,6 +437,30 @@ def _create_person_with_photo(
 ) -> Person:
     try:
         image_bytes = decode_base64_image(upload.face_photo_jpg_base64)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return _create_person_with_image_bytes(
+        display_name=upload.display_name,
+        active=upload.active,
+        image_bytes=image_bytes,
+        file_name=None,
+        repo=repo,
+        provider=provider,
+        settings=settings,
+    )
+
+
+def _create_person_with_image_bytes(
+    *,
+    display_name: str,
+    active: bool,
+    image_bytes: bytes,
+    file_name: str | None,
+    repo: Repository,
+    provider,
+    settings: Settings,
+) -> Person:
+    try:
         faces = provider.detect_image_bytes(image_bytes)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
@@ -395,12 +470,10 @@ def _create_person_with_photo(
             detail=f"Expected exactly one face, found {len(faces)}",
         )
 
-    person = repo.create_person(
-        PersonCreate(display_name=upload.display_name, active=upload.active)
-    )
+    person = repo.create_person(PersonCreate(display_name=display_name, active=active))
     _store_reference_photo(
         person=person,
-        file_name=f"{person.person_id}.jpg",
+        file_name=file_name or f"{person.person_id}.jpg",
         image_bytes=image_bytes,
         embedding=faces[0].embedding,
         repo=repo,
@@ -419,6 +492,27 @@ def _add_reference_photo_for_person(
 ) -> ReferencePhoto:
     try:
         image_bytes = decode_base64_image(face_photo_jpg_base64)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    return _add_reference_photo_bytes_for_person(
+        person,
+        image_bytes,
+        file_name,
+        repo,
+        provider,
+        settings,
+    )
+
+
+def _add_reference_photo_bytes_for_person(
+    person: Person,
+    image_bytes: bytes,
+    file_name: str | None,
+    repo: Repository,
+    provider,
+    settings: Settings,
+) -> ReferencePhoto:
+    try:
         faces = provider.detect_image_bytes(image_bytes)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc

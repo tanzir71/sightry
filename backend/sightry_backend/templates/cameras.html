@@ -37,6 +37,9 @@
               <input type="hidden" name="enabled" value="false">
               <button type="submit">Disable</button>
             </form>
+            <form hx-delete="/api/cameras/{{ camera.camera_id }}" hx-swap="none">
+              <button type="submit">Delete camera</button>
+            </form>
           </td>
         </tr>
       {% endfor %}
