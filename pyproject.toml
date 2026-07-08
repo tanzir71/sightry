@@ -1,0 +1,51 @@
+[project]
+name = "sightry"
+version = "0.1.0"
+description = "Sightry local face-matching desktop app and FastAPI dashboard"
+requires-python = ">=3.11"
+dependencies = [
+  "customtkinter>=5.2.2",
+  "fastapi>=0.115.0",
+  "httpx>=0.27.0",
+  "jinja2>=3.1.0",
+  "numpy>=1.26.0",
+  "opencv-python>=4.9.0",
+  "pillow>=10.0.0",
+  "pydantic>=2.7.0",
+  "python-dotenv>=1.0.1",
+  "python-multipart>=0.0.9",
+  "pyyaml>=6.0.0",
+  "requests>=2.32.0",
+  "uvicorn[standard]>=0.30.0",
+]
+
+[project.optional-dependencies]
+realmodel = [
+  "insightface>=0.7.3",
+  "onnxruntime>=1.18.0",
+]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.6.0",
+]
+
+[project.scripts]
+sightry-backend = "sightry_backend.main:run"
+sightry-client = "sightry_client.main:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["backend", "client"]
+testpaths = ["backend/tests", "client/tests"]
+addopts = "-q"
+markers = [
+  "realmodel: requires local InsightFace buffalo_l model files",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["sample"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+

@@ -1,0 +1,1 @@
+"""Sightry desktop client package."""

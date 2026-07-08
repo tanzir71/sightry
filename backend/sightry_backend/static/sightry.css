@@ -1,0 +1,108 @@
+:root {
+  color: #e5edf6;
+  background: #071018;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #071018;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #263241;
+  background: #0d1622;
+  padding: 14px 22px;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+  color: #b8c5d4;
+}
+
+.warning {
+  background: #4c1d1d;
+  border-bottom: 1px solid #ef4444;
+  color: #fee2e2;
+  padding: 10px 22px;
+}
+
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.band {
+  padding: 28px 0;
+}
+
+.band h1 {
+  margin: 0 0 8px;
+  font-size: 36px;
+}
+
+.band p {
+  color: #aab8c8;
+  margin: 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+article,
+table {
+  background: #0d1622;
+  border: 1px solid #263241;
+  border-radius: 8px;
+}
+
+article {
+  padding: 16px;
+}
+
+article span {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+article small {
+  color: #aab8c8;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  overflow: hidden;
+}
+
+th,
+td {
+  border-bottom: 1px solid #263241;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+th {
+  color: #aab8c8;
+  font-size: 13px;
+}
+

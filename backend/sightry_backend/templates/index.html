@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="band">
+    <h1>Sightry</h1>
+    <p>Local camera matching, person library, and privacy-preserving alerts.</p>
+  </section>
+  <section class="metrics">
+    <article><span>{{ people|length }}</span><small>People</small></article>
+    <article><span>{{ cameras|length }}</span><small>Cameras</small></article>
+    <article><span>{{ sightings|length }}</span><small>Events</small></article>
+    <article><span>{{ settings.match_threshold }}</span><small>Threshold</small></article>
+  </section>
+{% endblock %}
+

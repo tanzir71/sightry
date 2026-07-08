@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Cameras</h1>
+  <table>
+    <thead><tr><th>Name</th><th>Source</th><th>Status</th><th>Sample</th></tr></thead>
+    <tbody>
+      {% for camera in cameras %}
+        <tr>
+          <td>{{ camera.name }}</td>
+          <td>{{ camera.source }}</td>
+          <td>{{ camera.status }}</td>
+          <td>{{ camera.sample_every_n }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>People</h1>
+  <table>
+    <thead><tr><th>Name</th><th>ID</th><th>Active</th></tr></thead>
+    <tbody>
+      {% for person in people %}
+        <tr><td>{{ person.display_name }}</td><td>{{ person.person_id }}</td><td>{{ person.active }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
+
