@@ -16,3 +16,6 @@ cameras.yaml
 *.db
 *.sqlite
 *.sqlite3
+
+.vercel
+test-results/

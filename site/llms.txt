@@ -1,0 +1,15 @@
+# Sightry
+
+> Sightry is a local-first desktop face-matching alert tool for one Windows machine. It samples RTSP cameras, webcams, video files, or a built-in synthetic source and compares faces against a local person library.
+
+Source: https://github.com/tanzir71/sightry
+Synthetic dashboard demo: /demo/
+
+- Raw camera frames and video are never written to disk.
+- Unknown faces are discarded in memory.
+- Persisted imagery is limited to reference photos and optional cropped thumbnails of confirmed matches.
+- Alerts require two matching hits in a three-sample window and honor a per-person cooldown.
+- Sightry is alerting-focused, not a 24/7 NVR or multi-site platform.
+- Real embeddings use optional InsightFace buffalo_l files; a deterministic mock embedder is the fallback.
+- Supported sources include RTSP URLs, webcams, video files, and the literal mock:synthetic source.
+- The demo mirrors mock:synthetic and never accesses a camera or model.

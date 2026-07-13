@@ -1,5 +1,7 @@
 # Sightry
 
+[Website](https://sightry-local.vercel.app/) · [Synthetic camera demo](https://sightry-local.vercel.app/demo)
+
 Sightry is a local-first desktop face-matching app for a single Windows machine. It keeps a local person library, samples camera feeds, matches faces locally, and stores alert events in SQLite.
 
 ## What It Does
