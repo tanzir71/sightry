@@ -4,6 +4,32 @@
 
 Sightry is a local-first desktop face-matching app for a single Windows machine. It keeps a local person library, samples camera feeds, matches faces locally, and stores alert events in SQLite.
 
+Typical use: "tell me when a person from my reference library appears on one of my cameras" — with all recognition happening on your own PC. No cloud service ever sees a frame.
+
+## Architecture
+
+Two local processes and one privacy rule:
+
+```
+ RTSP cams / webcam / video files / mock:synthetic
+                 │  frames (in memory only — never written to disk)
+                 ▼
+┌───────────────────────────────┐        ┌────────────────────────────────┐
+│  sightry-client (desktop node) │        │  sightry_backend (FastAPI)      │
+│  camera workers (hot-reload    │ ◄───── │  dashboard at 127.0.0.1:8420    │
+│  on cameras.yaml change)       │ GET    │  CRUD: people, photos, cameras, │
+│  face embedding:               │ /targets│  events                        │
+│   InsightFace (buffalo_l)      │        │  library folder scanner (30 s)  │
+│   or deterministic mock        │ ─────► │  SQLite at ~/.sightry/          │
+│  2-of-3 frame debounce +       │ alerts │  sightings + optional cropped   │
+│  per-person cooldown           │        │  match thumbnails               │
+└───────────────────────────────┘        └────────────────────────────────┘
+                                              ▲
+                     library/<Person Name>/*.jpg  (your reference photos)
+```
+
+The privacy rule: raw frames and video are never persisted; non-matching faces are discarded in memory. The only stored imagery is your own library photos and, if enabled, cropped thumbnails of confirmed matches. Matching quality knobs (threshold, debounce, cooldown) are environment variables listed below.
+
 ## What It Does
 
 - Adds cameras from RTSP URLs, webcam indexes, video files, or `mock:synthetic`.
