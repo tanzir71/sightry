@@ -186,3 +186,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T017` -> GATE PASS
 - Deviations: none
 - Learnings: `createPipeline().analyze` decodes and NMSes into at most 5 faces, aligns each with `SFace` landmarks, and returns source-space detections with unit embeddings.
+
+### S004: Prove the real runtime and models load and run in Node
+- Result: GATE PASS
+- Files changed: site/app/tests/smoke-models.test.js
+- Commands run: `python scripts/fetch_web_assets.py` -> downloaded 4 assets; `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S004` -> GATE PASS
+- Deviations: none
+- Learnings: The pinned onnxruntime-web 1.31.1 and both YuNet/SFace models load in Node, analyze a blank 640x640 frame to `[]`, and SFace returns dims `[1, 128]`.
