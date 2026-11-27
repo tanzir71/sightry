@@ -19,3 +19,13 @@ cameras.yaml
 
 .vercel
 test-results/
+# deepseek-handover run artifacts (logs, prompts)
+handover/.run/
+
+# IDE workspace folders (keeps the handover scope check clean)
+.vscode/
+.cursor/
+.trae/
+.kilocode/
+.antigravity/
+.idea/

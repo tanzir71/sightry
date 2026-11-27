@@ -1,0 +1,1953 @@
+{
+  "schema": "deepseek-handover/v1",
+  "project": {
+    "name": "sightry",
+    "summary": "Sightry v0.2: live event stream, Apprise/webhook notifications, and Sightry Web (in-browser face matching) on GitHub Pages",
+    "stack": "python-fastapi + vanilla-js",
+    "requires": [
+      {
+        "name": "python",
+        "check": "python --version"
+      },
+      {
+        "name": "node",
+        "check": "node --version"
+      },
+      {
+        "name": "git",
+        "check": "git --version"
+      }
+    ],
+    "init": [
+      {
+        "cmd": "python -m pip install -e \".[dev]\"",
+        "when_exists": "pyproject.toml"
+      },
+      {
+        "cmd": "python scripts/fetch_web_assets.py",
+        "when_exists": "scripts/fetch_web_assets.py"
+      }
+    ]
+  },
+  "executor": {
+    "model": "deepseek (IDE built-in)",
+    "default_effort": "high",
+    "max_turns": 40,
+    "max_attempts": 3
+  },
+  "contracts": {
+    "files": [
+      "backend/sightry_backend/contracts.py",
+      "site/app/js/contracts.js"
+    ],
+    "hashes": {
+      "backend/sightry_backend/contracts.py": "sha256:4127fb7bb348439b83a7dc9006ddc8c3590787278e918753d04fef25edbb2907",
+      "site/app/js/contracts.js": "sha256:f526c4d94296b8c4bbd366d17441c239f146fa5e0eb06d3a4c94e46b7c3585b5"
+    }
+  },
+  "modules": [
+    {
+      "name": "events",
+      "paths": [
+        "backend/sightry_backend/events.py"
+      ],
+      "provides": [
+        "InMemoryEventBus",
+        "event_from_sighting"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "sse",
+      "paths": [
+        "backend/sightry_backend/sse.py"
+      ],
+      "provides": [
+        "format_sse",
+        "stream_events"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "notify",
+      "paths": [
+        "backend/sightry_backend/notify/**"
+      ],
+      "provides": [
+        "load_notify_config",
+        "WebhookSender",
+        "AppriseSender",
+        "Notifier",
+        "build_senders"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "api",
+      "paths": [
+        "backend/sightry_backend/main.py",
+        "backend/sightry_backend/config.py"
+      ],
+      "provides": [
+        "create_app"
+      ],
+      "consumes": [
+        "InMemoryEventBus",
+        "event_from_sighting",
+        "stream_events",
+        "load_notify_config",
+        "Notifier",
+        "build_senders"
+      ]
+    },
+    {
+      "name": "assets",
+      "paths": [
+        "scripts/fetch_web_assets.py"
+      ],
+      "provides": [
+        "web-assets"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-core",
+      "paths": [
+        "site/app/js/decode.js",
+        "site/app/js/preprocess.js",
+        "site/app/js/align.js",
+        "site/app/js/match.js",
+        "site/app/js/store.js",
+        "site/app/js/report.js",
+        "site/app/js/runtime.js",
+        "site/app/js/pipeline.js"
+      ],
+      "provides": [
+        "decodeYunet",
+        "nms",
+        "letterboxScale",
+        "toBgrPlanes",
+        "toRgbPlanes",
+        "scaleDetection",
+        "similarityTransform",
+        "l2normalize",
+        "cosine",
+        "bestMatch",
+        "createAlertGate",
+        "createMemoryBackend",
+        "createIdbBackend",
+        "createLibrary",
+        "buildReport",
+        "parseReport",
+        "loadRuntime",
+        "createRequestCounter",
+        "createPipeline"
+      ],
+      "consumes": [
+        "web-assets"
+      ]
+    },
+    {
+      "name": "web-ui",
+      "paths": [
+        "site/app/js/views/**",
+        "site/app/app.css"
+      ],
+      "provides": [
+        "escapeHtml",
+        "renderTopbar",
+        "renderFirstRun",
+        "renderPeople",
+        "renderWatch",
+        "renderReport"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-app",
+      "paths": [
+        "site/app/js/app.js",
+        "site/app/index.html",
+        "site/app/package.json"
+      ],
+      "provides": [
+        "boot"
+      ],
+      "consumes": [
+        "letterboxScale",
+        "bestMatch",
+        "createAlertGate",
+        "createMemoryBackend",
+        "createIdbBackend",
+        "createLibrary",
+        "buildReport",
+        "parseReport",
+        "loadRuntime",
+        "createRequestCounter",
+        "createPipeline",
+        "renderTopbar",
+        "renderFirstRun",
+        "renderPeople",
+        "renderWatch",
+        "renderReport"
+      ]
+    },
+    {
+      "name": "site",
+      "paths": [
+        "site/index.html",
+        "site/demo/**",
+        ".github/workflows/pages.yml"
+      ],
+      "provides": [],
+      "consumes": []
+    }
+  ],
+  "seams": [
+    {
+      "id": "S001",
+      "producer": "events",
+      "consumer": "api",
+      "symbols": [
+        "InMemoryEventBus",
+        "event_from_sighting"
+      ],
+      "type": "wire-call"
+    },
+    {
+      "id": "S002",
+      "producer": "sse",
+      "consumer": "api",
+      "symbols": [
+        "stream_events"
+      ],
+      "type": "register"
+    },
+    {
+      "id": "S003",
+      "producer": "notify",
+      "consumer": "api",
+      "symbols": [
+        "load_notify_config",
+        "Notifier",
+        "build_senders"
+      ],
+      "type": "compose"
+    },
+    {
+      "id": "S004",
+      "producer": "assets",
+      "consumer": "web-core",
+      "symbols": [
+        "web-assets"
+      ],
+      "type": "contract-test"
+    },
+    {
+      "id": "S005",
+      "producer": "web-core",
+      "consumer": "web-app",
+      "symbols": [
+        "letterboxScale",
+        "bestMatch",
+        "createAlertGate",
+        "createMemoryBackend",
+        "createIdbBackend",
+        "createLibrary",
+        "buildReport",
+        "parseReport",
+        "loadRuntime",
+        "createRequestCounter",
+        "createPipeline"
+      ],
+      "type": "compose"
+    },
+    {
+      "id": "S005-ui",
+      "card": "S005",
+      "producer": "web-ui",
+      "consumer": "web-app",
+      "symbols": [
+        "renderTopbar",
+        "renderFirstRun",
+        "renderPeople",
+        "renderWatch",
+        "renderReport"
+      ],
+      "type": "compose"
+    }
+  ],
+  "phases": [
+    {
+      "id": 0,
+      "name": "Baseline"
+    },
+    {
+      "id": 1,
+      "name": "Skeletons"
+    },
+    {
+      "id": 2,
+      "name": "Backend events and notifications"
+    },
+    {
+      "id": 3,
+      "name": "Sightry Web core"
+    },
+    {
+      "id": 4,
+      "name": "Sightry Web UI and GitHub Pages"
+    }
+  ],
+  "baseline": [
+    {
+      "cmd": "python -m pytest -p no:cacheprovider",
+      "expect_exit": 0,
+      "expect_contains": [
+        " passed"
+      ],
+      "timeout_sec": 300
+    }
+  ],
+  "always_allowed": [
+    "handover/PROGRESS.md",
+    "handover/BLOCKED.md"
+  ],
+  "protected": [
+    "handover/TASK-GRAPH.json",
+    "handover/cards/*",
+    "handover/*.ps1",
+    "handover/EXECUTOR-RULES.md",
+    "handover/00-OVERVIEW.md",
+    "handover/01-CONTRACTS.md",
+    "handover/STATE.json",
+    "handover/loop.config.json",
+    "handover/README.md",
+    "handover/START.md"
+  ],
+  "cards": [
+    {
+      "id": "F001",
+      "type": "fix",
+      "title": "Make the background library scan test wait for embeddings",
+      "phase": 0,
+      "file": "cards/F001-make-the-background-library-scan-test.md",
+      "requirements": [],
+      "depends_on": [],
+      "effort": "low",
+      "files": {
+        "create": [],
+        "modify": [
+          "backend/tests/test_spec_completion_backend.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_spec_completion_backend.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "7 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_spec_completion_backend.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_spec_completion_backend.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C0",
+      "type": "checkpoint",
+      "title": "Baseline: the existing test suite and lint pass",
+      "phase": 0,
+      "file": "cards/C0-baseline-the-existing-test-suite-and.md",
+      "requirements": [],
+      "depends_on": [
+        "F001"
+      ],
+      "effort": "low",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "backend/tests/test_spec_completion_backend.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T001",
+      "type": "skeleton",
+      "title": "Create the backend v0.2 skeleton: stubs, seam anchors and settings",
+      "phase": 1,
+      "file": "cards/T001-create-the-backend-v0-2-skeleton.md",
+      "module": "api",
+      "requirements": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "depends_on": [
+        "C0"
+      ],
+      "effort": "low",
+      "budget": {
+        "max_files": 10
+      },
+      "files": {
+        "create": [
+          "backend/sightry_backend/events.py",
+          "backend/sightry_backend/sse.py",
+          "backend/sightry_backend/notify/__init__.py",
+          "backend/sightry_backend/notify/config.py",
+          "backend/sightry_backend/notify/webhook.py",
+          "backend/sightry_backend/notify/apprise_sender.py",
+          "backend/sightry_backend/notify/notifier.py",
+          "backend/tests/test_v02_skeleton.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/main.py",
+          "backend/sightry_backend/config.py",
+          "pyproject.toml"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_v02_skeleton.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "4 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "type": "skeleton",
+      "title": "Create the Sightry Web skeleton: page, stubs and test",
+      "phase": 1,
+      "file": "cards/T002-create-the-sightry-web-skeleton-page.md",
+      "module": "web-app",
+      "requirements": [
+        "R7",
+        "R13"
+      ],
+      "depends_on": [
+        "C0"
+      ],
+      "effort": "low",
+      "budget": {
+        "max_files": 17,
+        "max_changed_loc": 400
+      },
+      "files": {
+        "create": [
+          "site/app/package.json",
+          "site/app/index.html",
+          "site/app/app.css",
+          "site/app/js/decode.js",
+          "site/app/js/preprocess.js",
+          "site/app/js/align.js",
+          "site/app/js/match.js",
+          "site/app/js/store.js",
+          "site/app/js/report.js",
+          "site/app/js/runtime.js",
+          "site/app/js/pipeline.js",
+          "site/app/js/views/shell.js",
+          "site/app/js/views/people.js",
+          "site/app/js/views/watch.js",
+          "site/app/js/views/report.js",
+          "site/app/js/app.js",
+          "site/app/tests/skeleton.test.js"
+        ],
+        "modify": [
+          ".gitignore"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/skeleton.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 2",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "type": "checkpoint",
+      "title": "Phase 1 checkpoint: both skeletons are green",
+      "phase": 1,
+      "file": "cards/C1-phase-1-checkpoint-both-skeletons-are.md",
+      "requirements": [],
+      "depends_on": [
+        "T001",
+        "T002"
+      ],
+      "effort": "low",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          ".gitignore",
+          "backend/sightry_backend/config.py",
+          "backend/sightry_backend/events.py",
+          "backend/sightry_backend/main.py",
+          "backend/sightry_backend/notify/__init__.py",
+          "backend/sightry_backend/notify/apprise_sender.py",
+          "backend/sightry_backend/notify/config.py",
+          "backend/sightry_backend/notify/notifier.py",
+          "backend/sightry_backend/notify/webhook.py",
+          "backend/sightry_backend/sse.py",
+          "backend/tests/test_v02_skeleton.py",
+          "pyproject.toml",
+          "site/app/app.css",
+          "site/app/index.html",
+          "site/app/js/align.js",
+          "site/app/js/app.js",
+          "site/app/js/decode.js",
+          "site/app/js/match.js",
+          "site/app/js/pipeline.js",
+          "site/app/js/preprocess.js",
+          "site/app/js/report.js",
+          "site/app/js/runtime.js",
+          "site/app/js/store.js",
+          "site/app/js/views/people.js",
+          "site/app/js/views/report.js",
+          "site/app/js/views/shell.js",
+          "site/app/js/views/watch.js",
+          "site/app/package.json",
+          "site/app/tests/skeleton.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/skeleton.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 2",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "type": "build",
+      "title": "Implement the in-memory event bus",
+      "phase": 2,
+      "file": "cards/T003-implement-the-in-memory-event-bus.md",
+      "module": "events",
+      "requirements": [
+        "R1",
+        "R6"
+      ],
+      "depends_on": [
+        "C1"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_events.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/events.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_events.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "5 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/events.py backend/tests/test_events.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/events.py backend/tests/test_events.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "type": "build",
+      "title": "Implement SSE formatting and the event stream generator",
+      "phase": 2,
+      "file": "cards/T004-implement-sse-formatting-and-the-event.md",
+      "module": "sse",
+      "requirements": [
+        "R2"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_sse.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/sse.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_sse.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "4 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/sse.py backend/tests/test_sse.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/sse.py backend/tests/test_sse.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "type": "build",
+      "title": "Load notify.yaml into a NotifyConfig",
+      "phase": 2,
+      "file": "cards/T005-load-notify-yaml-into-a-notifyconfig.md",
+      "module": "notify",
+      "requirements": [
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "depends_on": [
+        "C1"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "backend/tests/test_notify_config.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/notify/config.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_notify_config.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "5 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/notify/config.py backend/tests/test_notify_config.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/notify/config.py backend/tests/test_notify_config.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "type": "build",
+      "title": "Implement signed JSON webhooks",
+      "phase": 2,
+      "file": "cards/T006-implement-signed-json-webhooks.md",
+      "module": "notify",
+      "requirements": [
+        "R3",
+        "R5"
+      ],
+      "depends_on": [
+        "C1"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_notify_webhook.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/notify/webhook.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_notify_webhook.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "6 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/notify/webhook.py backend/tests/test_notify_webhook.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/notify/webhook.py backend/tests/test_notify_webhook.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "type": "build",
+      "title": "Implement the Apprise sender",
+      "phase": 2,
+      "file": "cards/T007-implement-the-apprise-sender.md",
+      "module": "notify",
+      "requirements": [
+        "R4",
+        "R5"
+      ],
+      "depends_on": [
+        "C1"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_notify_apprise.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/notify/apprise_sender.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_notify_apprise.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "4 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/notify/apprise_sender.py backend/tests/test_notify_apprise.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/notify/apprise_sender.py backend/tests/test_notify_apprise.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "type": "build",
+      "title": "Implement the background notifier and sender factory",
+      "phase": 2,
+      "file": "cards/T008-implement-the-background-notifier-and-sender.md",
+      "module": "notify",
+      "requirements": [
+        "R5",
+        "R6"
+      ],
+      "depends_on": [
+        "T006",
+        "T007"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_notifier.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/notify/notifier.py"
+        ],
+        "read_only": [
+          "backend/sightry_backend/notify/webhook.py",
+          "backend/sightry_backend/notify/apprise_sender.py"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_notifier.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "5 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/notify/notifier.py backend/tests/test_notifier.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/notify/notifier.py backend/tests/test_notifier.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S001",
+      "type": "seam",
+      "title": "Publish a sighting event on every recorded alert",
+      "phase": 2,
+      "file": "cards/S001-publish-a-sighting-event-on-every.md",
+      "seam": "S001",
+      "requirements": [
+        "R1"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_v02_alerts_events.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/main.py"
+        ],
+        "read_only": [
+          "backend/sightry_backend/events.py"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_v02_alerts_events.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "2 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/main.py backend/tests/test_v02_alerts_events.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/main.py backend/tests/test_v02_alerts_events.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S002",
+      "type": "seam",
+      "title": "Register the SSE route GET /api/events/stream",
+      "phase": 2,
+      "file": "cards/S002-register-the-sse-route-get-api.md",
+      "seam": "S002",
+      "requirements": [
+        "R2"
+      ],
+      "depends_on": [
+        "T004",
+        "S001"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_v02_sse_route.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/main.py"
+        ],
+        "read_only": [
+          "backend/sightry_backend/sse.py"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_v02_sse_route.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "1 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/main.py backend/tests/test_v02_sse_route.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/main.py backend/tests/test_v02_sse_route.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S003",
+      "type": "seam",
+      "title": "Compose notify.yaml and the notifier into the app lifespan",
+      "phase": 2,
+      "file": "cards/S003-compose-notify-yaml-and-the-notifier.md",
+      "seam": "S003",
+      "requirements": [
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "depends_on": [
+        "T005",
+        "T008",
+        "S002"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_v02_notify_wiring.py"
+        ],
+        "modify": [
+          "backend/sightry_backend/main.py"
+        ],
+        "read_only": [
+          "backend/sightry_backend/notify/config.py",
+          "backend/sightry_backend/notify/notifier.py"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_v02_notify_wiring.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "3 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend/sightry_backend/main.py backend/tests/test_v02_notify_wiring.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/sightry_backend/main.py backend/tests/test_v02_notify_wiring.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "type": "checkpoint",
+      "title": "Phase 2 checkpoint: events, SSE and notifications are wired",
+      "phase": 2,
+      "file": "cards/C2-phase-2-checkpoint-events-sse-and.md",
+      "requirements": [],
+      "depends_on": [
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T007",
+        "T008",
+        "S001",
+        "S002",
+        "S003"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "backend/sightry_backend/events.py",
+          "backend/sightry_backend/main.py",
+          "backend/sightry_backend/notify/apprise_sender.py",
+          "backend/sightry_backend/notify/config.py",
+          "backend/sightry_backend/notify/notifier.py",
+          "backend/sightry_backend/notify/webhook.py",
+          "backend/sightry_backend/sse.py",
+          "backend/tests/test_events.py",
+          "backend/tests/test_notifier.py",
+          "backend/tests/test_notify_apprise.py",
+          "backend/tests/test_notify_config.py",
+          "backend/tests/test_notify_webhook.py",
+          "backend/tests/test_sse.py",
+          "backend/tests/test_v02_alerts_events.py",
+          "backend/tests/test_v02_notify_wiring.py",
+          "backend/tests/test_v02_sse_route.py"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "type": "build",
+      "title": "Write the pinned web asset fetcher",
+      "phase": 3,
+      "file": "cards/T009-write-the-pinned-web-asset-fetcher.md",
+      "module": "assets",
+      "requirements": [
+        "R7",
+        "R12"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "scripts/fetch_web_assets.py",
+          "backend/tests/test_fetch_web_assets.py"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_fetch_web_assets.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "5 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check scripts/fetch_web_assets.py backend/tests/test_fetch_web_assets.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check scripts/fetch_web_assets.py backend/tests/test_fetch_web_assets.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "type": "build",
+      "title": "Decode YuNet outputs and apply NMS",
+      "phase": 3,
+      "file": "cards/T010-decode-yunet-outputs-and-apply-nms.md",
+      "module": "web-core",
+      "requirements": [
+        "R8"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "max",
+      "files": {
+        "create": [
+          "site/app/tests/decode.test.js"
+        ],
+        "modify": [
+          "site/app/js/decode.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/decode.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 8",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "type": "build",
+      "title": "Prepare frames: letterbox scale, planar tensors, coordinate scaling",
+      "phase": 3,
+      "file": "cards/T011-prepare-frames-letterbox-scale-planar-tensors.md",
+      "module": "web-core",
+      "requirements": [
+        "R8"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "site/app/tests/preprocess.test.js"
+        ],
+        "modify": [
+          "site/app/js/preprocess.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/preprocess.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 5",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "type": "build",
+      "title": "Compute the five-point similarity transform and L2 normalisation",
+      "phase": 3,
+      "file": "cards/T012-compute-the-five-point-similarity-transform.md",
+      "module": "web-core",
+      "requirements": [
+        "R8"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "max",
+      "files": {
+        "create": [
+          "site/app/tests/align.test.js"
+        ],
+        "modify": [
+          "site/app/js/align.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/align.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 5",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "type": "build",
+      "title": "Match embeddings and gate alerts",
+      "phase": 3,
+      "file": "cards/T013-match-embeddings-and-gate-alerts.md",
+      "module": "web-core",
+      "requirements": [
+        "R8",
+        "R9"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/tests/match.test.js"
+        ],
+        "modify": [
+          "site/app/js/match.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/match.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 8",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T014",
+      "type": "build",
+      "title": "Store people in IndexedDB with an in-memory test backend",
+      "phase": 3,
+      "file": "cards/T014-store-people-in-indexeddb-with-an.md",
+      "module": "web-core",
+      "requirements": [
+        "R10"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/tests/store.test.js"
+        ],
+        "modify": [
+          "site/app/js/store.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/store.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 6",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T015",
+      "type": "build",
+      "title": "Build and parse session reports",
+      "phase": 3,
+      "file": "cards/T015-build-and-parse-session-reports.md",
+      "module": "web-core",
+      "requirements": [
+        "R11"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "site/app/tests/report.test.js"
+        ],
+        "modify": [
+          "site/app/js/report.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/report.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 5",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T016",
+      "type": "build",
+      "title": "Load the ONNX runtime and models, and count requests",
+      "phase": 3,
+      "file": "cards/T016-load-the-onnx-runtime-and-models.md",
+      "module": "web-core",
+      "requirements": [
+        "R7"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/tests/runtime.test.js"
+        ],
+        "modify": [
+          "site/app/js/runtime.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/runtime.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 3",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T017",
+      "type": "build",
+      "title": "Run one frame through detect, align and embed",
+      "phase": 3,
+      "file": "cards/T017-run-one-frame-through-detect-align.md",
+      "module": "web-core",
+      "requirements": [
+        "R8"
+      ],
+      "depends_on": [
+        "T010",
+        "T011",
+        "T012"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/tests/pipeline.test.js"
+        ],
+        "modify": [
+          "site/app/js/pipeline.js"
+        ],
+        "read_only": [
+          "site/app/js/decode.js",
+          "site/app/js/preprocess.js",
+          "site/app/js/align.js"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/pipeline.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 2",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S004",
+      "type": "seam",
+      "title": "Prove the real runtime and models load and run in Node",
+      "phase": 3,
+      "file": "cards/S004-prove-the-real-runtime-and-models.md",
+      "seam": "S004",
+      "requirements": [
+        "R7",
+        "R8"
+      ],
+      "depends_on": [
+        "T009",
+        "T016",
+        "T017"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/tests/smoke-models.test.js"
+        ],
+        "modify": [],
+        "read_only": [
+          "site/app/js/runtime.js",
+          "site/app/js/pipeline.js",
+          "scripts/fetch_web_assets.py"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python scripts/fetch_web_assets.py",
+          "expect_exit": 0,
+          "expect_not_contains": [
+            "mismatch"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/smoke-models.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 1",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "type": "checkpoint",
+      "title": "Phase 3 checkpoint: the web core runs on real models",
+      "phase": 3,
+      "file": "cards/C3-phase-3-checkpoint-the-web-core.md",
+      "requirements": [],
+      "depends_on": [
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "S004"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "backend/tests/test_fetch_web_assets.py",
+          "scripts/fetch_web_assets.py",
+          "site/app/js/align.js",
+          "site/app/js/decode.js",
+          "site/app/js/match.js",
+          "site/app/js/pipeline.js",
+          "site/app/js/preprocess.js",
+          "site/app/js/report.js",
+          "site/app/js/runtime.js",
+          "site/app/js/store.js",
+          "site/app/tests/align.test.js",
+          "site/app/tests/decode.test.js",
+          "site/app/tests/match.test.js",
+          "site/app/tests/pipeline.test.js",
+          "site/app/tests/preprocess.test.js",
+          "site/app/tests/report.test.js",
+          "site/app/tests/runtime.test.js",
+          "site/app/tests/smoke-models.test.js",
+          "site/app/tests/store.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python scripts/fetch_web_assets.py",
+          "expect_exit": 0,
+          "expect_not_contains": [
+            "mismatch"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/skeleton.test.js site/app/tests/decode.test.js site/app/tests/preprocess.test.js site/app/tests/align.test.js site/app/tests/match.test.js site/app/tests/store.test.js site/app/tests/report.test.js site/app/tests/runtime.test.js site/app/tests/pipeline.test.js site/app/tests/smoke-models.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 45",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m pytest backend/tests/test_fetch_web_assets.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "5 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check scripts/fetch_web_assets.py backend/tests/test_fetch_web_assets.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check scripts/fetch_web_assets.py backend/tests/test_fetch_web_assets.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T018",
+      "type": "build",
+      "title": "Render the top bar and first-run screen, and write the full stylesheet",
+      "phase": 4,
+      "file": "cards/T018-render-the-top-bar-and-first.md",
+      "module": "web-ui",
+      "requirements": [
+        "R7",
+        "R13"
+      ],
+      "depends_on": [
+        "C3"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/tests/views-shell.test.js"
+        ],
+        "modify": [
+          "site/app/js/views/shell.js",
+          "site/app/app.css"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-shell.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 5",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T019",
+      "type": "build",
+      "title": "Render the People panel",
+      "phase": 4,
+      "file": "cards/T019-render-the-people-panel.md",
+      "module": "web-ui",
+      "requirements": [
+        "R10",
+        "R13"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "site/app/tests/views-people.test.js"
+        ],
+        "modify": [
+          "site/app/js/views/people.js"
+        ],
+        "read_only": [
+          "site/app/js/views/shell.js"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-people.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 4",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T020",
+      "type": "build",
+      "title": "Render the Watch panel",
+      "phase": 4,
+      "file": "cards/T020-render-the-watch-panel.md",
+      "module": "web-ui",
+      "requirements": [
+        "R8",
+        "R9",
+        "R13"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "site/app/tests/views-watch.test.js"
+        ],
+        "modify": [
+          "site/app/js/views/watch.js"
+        ],
+        "read_only": [
+          "site/app/js/views/shell.js"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-watch.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 3",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T021",
+      "type": "build",
+      "title": "Render the read-only report viewer",
+      "phase": 4,
+      "file": "cards/T021-render-the-read-only-report-viewer.md",
+      "module": "web-ui",
+      "requirements": [
+        "R11",
+        "R13"
+      ],
+      "depends_on": [
+        "T018",
+        "T019",
+        "T020"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "site/app/tests/views-report.test.js",
+          "site/app/tests/views-flat.test.js"
+        ],
+        "modify": [
+          "site/app/js/views/report.js"
+        ],
+        "read_only": [
+          "site/app/js/views/shell.js",
+          "site/app/js/views/people.js",
+          "site/app/js/views/watch.js"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-report.test.js site/app/tests/views-flat.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 4",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S005",
+      "type": "seam",
+      "title": "Compose the web core and views in app.js",
+      "phase": 4,
+      "file": "cards/S005-compose-the-web-core-and-views.md",
+      "seam": "S005",
+      "requirements": [
+        "R7",
+        "R8",
+        "R9",
+        "R10",
+        "R11"
+      ],
+      "depends_on": [
+        "T013",
+        "T014",
+        "T015",
+        "T016",
+        "T017",
+        "T021"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/tests/app-imports.test.js"
+        ],
+        "modify": [
+          "site/app/js/app.js"
+        ],
+        "read_only": [
+          "site/app/index.html",
+          "site/app/js/pipeline.js",
+          "site/app/js/runtime.js",
+          "site/app/js/store.js",
+          "site/app/js/match.js",
+          "site/app/js/report.js",
+          "site/app/js/views/shell.js"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/app-imports.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 5",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/skeleton.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 2",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T022",
+      "type": "build",
+      "title": "Serve the site from a GitHub Pages project path",
+      "phase": 4,
+      "file": "cards/T022-serve-the-site-from-a-github.md",
+      "module": "site",
+      "requirements": [
+        "R12"
+      ],
+      "depends_on": [
+        "C3"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          ".github/workflows/pages.yml",
+          "backend/tests/test_site_paths.py"
+        ],
+        "modify": [
+          "site/index.html",
+          "site/demo/index.html"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_site_paths.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "4 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_site_paths.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_site_paths.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "type": "checkpoint",
+      "title": "Phase 4 checkpoint: Sightry Web and the Pages site are complete",
+      "phase": 4,
+      "file": "cards/C4-phase-4-checkpoint-sightry-web-and.md",
+      "requirements": [],
+      "depends_on": [
+        "T018",
+        "T019",
+        "T020",
+        "T021",
+        "S005",
+        "T022"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          ".github/workflows/pages.yml",
+          "backend/tests/test_site_paths.py",
+          "site/app/app.css",
+          "site/app/js/app.js",
+          "site/app/js/views/people.js",
+          "site/app/js/views/report.js",
+          "site/app/js/views/shell.js",
+          "site/app/js/views/watch.js",
+          "site/app/tests/app-imports.test.js",
+          "site/app/tests/views-flat.test.js",
+          "site/app/tests/views-people.test.js",
+          "site/app/tests/views-report.test.js",
+          "site/app/tests/views-shell.test.js",
+          "site/app/tests/views-watch.test.js",
+          "site/demo/index.html",
+          "site/index.html"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python scripts/fetch_web_assets.py",
+          "expect_exit": 0,
+          "expect_not_contains": [
+            "mismatch"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "node --test --test-reporter=tap \"site/app/tests/*.test.js\"",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 66",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    }
+  ]
+}
