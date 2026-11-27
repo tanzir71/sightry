@@ -116,3 +116,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S003` -> GATE PASS
 - Deviations: none
 - Learnings: `create_app` loads notify.yaml into `app.state.notifier`, warns via `app.state.notify_warning`, and starts/stops the notifier thread in the lifespan.
+
+### C2: Phase 2 checkpoint: events, SSE and notifications are wired
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C2` -> GATE PASS
+- Deviations: none
+- Learnings: The full backend suite (v0.1 + v0.2 events, SSE, notify, wiring) and lint are green.
