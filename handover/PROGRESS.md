@@ -193,3 +193,10 @@ checkpoint.
 - Commands run: `python scripts/fetch_web_assets.py` -> downloaded 4 assets; `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S004` -> GATE PASS
 - Deviations: none
 - Learnings: The pinned onnxruntime-web 1.31.1 and both YuNet/SFace models load in Node, analyze a blank 640x640 frame to `[]`, and SFace returns dims `[1, 128]`.
+
+### C3: Phase 3 checkpoint: the web core runs on real models
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C3` -> GATE PASS
+- Deviations: none
+- Learnings: All 45 web-core tests, the real-model smoke test and the asset-fetcher tests pass together.
