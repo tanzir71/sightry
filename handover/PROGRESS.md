@@ -123,3 +123,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C2` -> GATE PASS
 - Deviations: none
 - Learnings: The full backend suite (v0.1 + v0.2 events, SSE, notify, wiring) and lint are green.
+
+### T009: Write the pinned web asset fetcher
+- Result: GATE PASS
+- Files changed: scripts/fetch_web_assets.py, backend/tests/test_fetch_web_assets.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T009` -> GATE PASS
+- Deviations: none
+- Learnings: The fetcher is idempotent, stdlib-only, and writes `.part` then replaces after a SHA-256 check.
