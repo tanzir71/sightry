@@ -39,3 +39,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T001` -> GATE PASS
 - Deviations: `pyproject.toml` already needed a setuptools package-discovery block for `handover/` to coexist with the flat layout; it was committed separately as an init fix before this card, so the apprise edit is the only T001 pyproject change here.
 - Learnings: Seam anchors live in `main.py` at the end of `create_app` and in the lifespan; all v0.2 modules are importable stubs.
+
+### T002: Create the Sightry Web skeleton: page, stubs and test
+- Result: GATE PASS
+- Files changed: site/app/package.json, site/app/index.html, site/app/app.css, site/app/js/{decode,preprocess,align,match,store,report,runtime,pipeline,app}.js, site/app/js/views/{shell,people,watch,report}.js, site/app/tests/skeleton.test.js, .gitignore
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T002` -> GATE PASS
+- Deviations: none
+- Learnings: `site/app/package.json` sets `"type": "module"`; each JS module keeps a `throw new Error('<card>')` stub until its build card.

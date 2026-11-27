@@ -29,3 +29,7 @@ handover/.run/
 .kilocode/
 .antigravity/
 .idea/
+
+# Sightry Web assets, fetched by scripts/fetch_web_assets.py
+site/app/vendor/
+site/app/models/
