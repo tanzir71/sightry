@@ -207,3 +207,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T018` -> GATE PASS
 - Deviations: none
 - Learnings: Views return HTML strings; `escapeHtml` is the shared escaper; `app.css` is flat colour only with no gradient, shadow or italic text.
+
+### T019: Render the People panel
+- Result: GATE PASS
+- Files changed: site/app/js/views/people.js, site/app/tests/views-people.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T019` -> GATE PASS
+- Deviations: none
+- Learnings: `renderPeople` renders five shot slots, a capture button (disabled at 5), an "Enroll someone else" reset, and the library list with remove actions.
