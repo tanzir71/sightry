@@ -137,3 +137,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T010` -> GATE PASS
 - Deviations: none
 - Learnings: YuNet scores are `sqrt(cls*obj)` with both clamped to 0..1; boxes are decoded per-stride grid cells.
+
+### T011: Prepare frames: letterbox scale, planar tensors, coordinate scaling
+- Result: GATE PASS
+- Files changed: site/app/js/preprocess.js, site/app/tests/preprocess.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T011` -> GATE PASS
+- Deviations: none
+- Learnings: Tensors are NCHW float32 with 0..255 values; BGR for YuNet and RGB for SFace; `scaleDetection` divides by the letterbox scale.
