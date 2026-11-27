@@ -88,3 +88,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T007` -> GATE PASS
 - Deviations: none
 - Learnings: `apprise` is imported lazily inside `_default_factory`, so tests inject a fake factory.
+
+### T008: Implement the background notifier and sender factory
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/notify/notifier.py, backend/tests/test_notifier.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T008` -> GATE PASS
+- Deviations: none
+- Learnings: `Notifier.handle` only enqueues; the worker thread or `process_pending()` calls senders, and failures are counted per sender.

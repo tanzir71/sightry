@@ -105,6 +105,10 @@ def create_app(
     app.state.embedder_mode = provider_bundle.mode
     app.state.embedder_warning = provider_bundle.warning
     app.state.library_scan_service = library_scan_service
+    from .events import InMemoryEventBus, event_from_sighting
+
+    event_bus = InMemoryEventBus()
+    app.state.event_bus = event_bus
     # @seam:compose
 
     templates = Jinja2Templates(directory=str(PACKAGE_DIR / "templates"))
@@ -349,6 +353,9 @@ def create_app(
         if crop_path is not None:
             sighting = sighting.model_copy(update={"crop_path": str(crop_path)})
         created = repo.create_sighting(sighting)
+        person = repo.get_person(created.person_id)
+        person_name = person.display_name if person else created.person_id
+        event_bus.publish(event_from_sighting(created, person_name))
         # @seam:after-alert
         return created
 
