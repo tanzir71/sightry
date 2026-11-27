@@ -172,3 +172,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T015` -> GATE PASS
 - Deviations: none
 - Learnings: Reports use `sightry-report/v1`, round scores to 2 decimals, and `parseReport` rejects bad JSON, wrong formats and malformed sightings.
+
+### T016: Load the ONNX runtime and models, and count requests
+- Result: GATE PASS
+- Files changed: site/app/js/runtime.js, site/app/tests/runtime.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T016` -> GATE PASS
+- Deviations: none
+- Learnings: `loadRuntime` injects `wasmBinary` with `numThreads = 1` and reports progress per asset; the request counter filters `performance` entries by start time.
