@@ -130,3 +130,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T009` -> GATE PASS
 - Deviations: none
 - Learnings: The fetcher is idempotent, stdlib-only, and writes `.part` then replaces after a SHA-256 check.
+
+### T010: Decode YuNet outputs and apply NMS
+- Result: GATE PASS
+- Files changed: site/app/js/decode.js, site/app/tests/decode.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T010` -> GATE PASS
+- Deviations: none
+- Learnings: YuNet scores are `sqrt(cls*obj)` with both clamped to 0..1; boxes are decoded per-stride grid cells.
