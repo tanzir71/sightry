@@ -33,6 +33,13 @@ dev = [
 sightry-backend = "sightry_backend.main:run"
 sightry-client = "sightry_client.main:main"
 
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["backend", "client"]
+
 [tool.pytest.ini_options]
 pythonpath = ["backend", "client"]
 testpaths = ["backend/tests", "client/tests"]
