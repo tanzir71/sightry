@@ -221,3 +221,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T020` -> GATE PASS
 - Deviations: none
 - Learnings: `renderWatch` caps the list at 20, derives the slider bounds from `MATCH`, and shows local HH:MM times.
+
+### T021: Render the read-only report viewer
+- Result: GATE PASS
+- Files changed: site/app/js/views/report.js, site/app/tests/views-report.test.js, site/app/tests/views-flat.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T021` -> GATE PASS
+- Deviations: none
+- Learnings: The report viewer uses `<progress>` bars (no inline widths) and all views stay free of `style=`, `<script`, `<i>` and `<em>`.
