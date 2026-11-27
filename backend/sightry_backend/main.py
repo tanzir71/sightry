@@ -91,11 +91,13 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
         app_instance.state.library_scan_service.start()
+        app_instance.state.notifier.start()
         # @seam:lifespan-start
         try:
             yield
         finally:
             app_instance.state.library_scan_service.stop()
+            app_instance.state.notifier.stop()
             # @seam:lifespan-stop
 
     app = FastAPI(title="Sightry", version="0.1.0", lifespan=lifespan)
@@ -109,6 +111,22 @@ def create_app(
 
     event_bus = InMemoryEventBus()
     app.state.event_bus = event_bus
+    from .contracts import NOTIFY_FILE_NAME, NotifyConfig
+    from .notify.config import load_notify_config
+    from .notify.notifier import Notifier, build_senders
+
+    notify_path = resolved_settings.notify_config_path or (
+        resolved_settings.data_dir / NOTIFY_FILE_NAME
+    )
+    app.state.notify_warning = None
+    try:
+        notify_config = load_notify_config(notify_path)
+    except ValueError as error:
+        notify_config = NotifyConfig()
+        app.state.notify_warning = f"notify.yaml ignored: {error}"
+    notifier = Notifier(build_senders(notify_config))
+    event_bus.add_listener(notifier.handle)
+    app.state.notifier = notifier
     # @seam:compose
 
     templates = Jinja2Templates(directory=str(PACKAGE_DIR / "templates"))

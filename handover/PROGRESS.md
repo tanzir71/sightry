@@ -109,3 +109,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S002` -> GATE PASS
 - Deviations: none
 - Learnings: The SSE route wraps `stream_events(event_bus, limit=limit)` in a `StreamingResponse`; `limit` exists for tests.
+
+### S003: Compose notify.yaml and the notifier into the app lifespan
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/main.py, backend/tests/test_v02_notify_wiring.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S003` -> GATE PASS
+- Deviations: none
+- Learnings: `create_app` loads notify.yaml into `app.state.notifier`, warns via `app.state.notify_warning`, and starts/stops the notifier thread in the lifespan.
