@@ -74,3 +74,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T005` -> GATE PASS
 - Deviations: none
 - Learnings: `load_notify_config` treats a missing or empty file as an empty `NotifyConfig` and raises `ValueError` otherwise.
+
+### T006: Implement signed JSON webhooks
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/notify/webhook.py, backend/tests/test_notify_webhook.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T006` -> GATE PASS
+- Deviations: none
+- Learnings: Webhook bodies are compact sorted JSON; `httpx.post` is resolved at call time so tests can substitute it.
