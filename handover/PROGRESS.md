@@ -165,3 +165,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T014` -> GATE PASS
 - Deviations: none
 - Learnings: `createLibrary` enforces blank names and 5 embeddings per person using `SightryError` codes; the memory backend clones values.
+
+### T015: Build and parse session reports
+- Result: GATE PASS
+- Files changed: site/app/js/report.js, site/app/tests/report.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T015` -> GATE PASS
+- Deviations: none
+- Learnings: Reports use `sightry-report/v1`, round scores to 2 decimals, and `parseReport` rejects bad JSON, wrong formats and malformed sightings.
