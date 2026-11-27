@@ -60,3 +60,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T003` -> GATE PASS
 - Deviations: none
 - Learnings: `InMemoryEventBus` uses a lock for the subscriber/listener lists, drops on full queues, and isolates listener failures.
+
+### T004: Implement SSE formatting and the event stream generator
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/sse.py, backend/tests/test_sse.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T004` -> GATE PASS
+- Deviations: none
+- Learnings: `stream_events` yields an opening keep-alive, then events, and unsubscribes in its `finally`.
