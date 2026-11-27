@@ -46,3 +46,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T002` -> GATE PASS
 - Deviations: none
 - Learnings: `site/app/package.json` sets `"type": "module"`; each JS module keeps a `throw new Error('<card>')` stub until its build card.
+
+### C1: Phase 1 checkpoint: both skeletons are green
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C1` -> GATE PASS
+- Deviations: none
+- Learnings: The backend suite, lint and the 2-test web skeleton pass together after T001 and T002.
