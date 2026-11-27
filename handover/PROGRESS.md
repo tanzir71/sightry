@@ -95,3 +95,17 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T008` -> GATE PASS
 - Deviations: none
 - Learnings: `Notifier.handle` only enqueues; the worker thread or `process_pending()` calls senders, and failures are counted per sender.
+
+### S001: Publish a sighting event on every recorded alert
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/main.py, backend/tests/test_v02_alerts_events.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S001` -> GATE PASS
+- Deviations: none
+- Learnings: `create_app` owns `event_bus` and exposes it at `app.state.event_bus`; `POST /alerts` publishes with the person display name.
+
+### S002: Register the SSE route GET /api/events/stream
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/main.py, backend/tests/test_v02_sse_route.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S002` -> GATE PASS
+- Deviations: none
+- Learnings: The SSE route wraps `stream_events(event_bus, limit=limit)` in a `StreamingResponse`; `limit` exists for tests.

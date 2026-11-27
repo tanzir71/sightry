@@ -417,6 +417,15 @@ def create_app(
             ],
         }
 
+    from fastapi.responses import StreamingResponse
+
+    from .contracts import SSE_MEDIA_TYPE, SSE_ROUTE
+    from .sse import stream_events
+
+    @app.get(SSE_ROUTE)
+    def events_stream(limit: int | None = None) -> StreamingResponse:
+        return StreamingResponse(stream_events(event_bus, limit=limit), media_type=SSE_MEDIA_TYPE)
+
     # @seam:routes
     return app
 
