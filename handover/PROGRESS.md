@@ -158,3 +158,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T013` -> GATE PASS
 - Deviations: none
 - Learnings: The alert gate keeps a 3-sample window and a per-person cooldown map; `bestMatch` returns `{personId, name, score}`.
+
+### T014: Store people in IndexedDB with an in-memory test backend
+- Result: GATE PASS
+- Files changed: site/app/js/store.js, site/app/tests/store.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T014` -> GATE PASS
+- Deviations: none
+- Learnings: `createLibrary` enforces blank names and 5 embeddings per person using `SightryError` codes; the memory backend clones values.
