@@ -81,3 +81,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T006` -> GATE PASS
 - Deviations: none
 - Learnings: Webhook bodies are compact sorted JSON; `httpx.post` is resolved at call time so tests can substitute it.
+
+### T007: Implement the Apprise sender
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/notify/apprise_sender.py, backend/tests/test_notify_apprise.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T007` -> GATE PASS
+- Deviations: none
+- Learnings: `apprise` is imported lazily inside `_default_factory`, so tests inject a fake factory.
