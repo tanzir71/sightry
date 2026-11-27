@@ -25,3 +25,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card F001` -> GATE PASS (twice)
 - Deviations: none
 - Learnings: The test now polls until the first target has an embedding and asserts on the loop's last read.
+
+### C0: Baseline: the existing test suite and lint pass
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C0` -> GATE PASS
+- Deviations: none
+- Learnings: The v0.1 suite, ruff check and ruff format are green on Python 3.13.
