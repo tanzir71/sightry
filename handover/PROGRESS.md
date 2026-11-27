@@ -214,3 +214,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T019` -> GATE PASS
 - Deviations: none
 - Learnings: `renderPeople` renders five shot slots, a capture button (disabled at 5), an "Enroll someone else" reset, and the library list with remove actions.
+
+### T020: Render the Watch panel
+- Result: GATE PASS
+- Files changed: site/app/js/views/watch.js, site/app/tests/views-watch.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T020` -> GATE PASS
+- Deviations: none
+- Learnings: `renderWatch` caps the list at 20, derives the slider bounds from `MATCH`, and shows local HH:MM times.
