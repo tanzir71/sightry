@@ -53,3 +53,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C1` -> GATE PASS
 - Deviations: none
 - Learnings: The backend suite, lint and the 2-test web skeleton pass together after T001 and T002.
+
+### T003: Implement the in-memory event bus
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/events.py, backend/tests/test_events.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T003` -> GATE PASS
+- Deviations: none
+- Learnings: `InMemoryEventBus` uses a lock for the subscriber/listener lists, drops on full queues, and isolates listener failures.
