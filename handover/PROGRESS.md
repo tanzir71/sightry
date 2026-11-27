@@ -67,3 +67,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T004` -> GATE PASS
 - Deviations: none
 - Learnings: `stream_events` yields an opening keep-alive, then events, and unsubscribes in its `finally`.
+
+### T005: Load notify.yaml into a NotifyConfig
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/notify/config.py, backend/tests/test_notify_config.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T005` -> GATE PASS
+- Deviations: none
+- Learnings: `load_notify_config` treats a missing or empty file as an empty `NotifyConfig` and raises `ValueError` otherwise.
