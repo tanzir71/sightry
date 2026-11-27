@@ -179,3 +179,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T016` -> GATE PASS
 - Deviations: none
 - Learnings: `loadRuntime` injects `wasmBinary` with `numThreads = 1` and reports progress per asset; the request counter filters `performance` entries by start time.
+
+### T017: Run one frame through detect, align and embed
+- Result: GATE PASS
+- Files changed: site/app/js/pipeline.js, site/app/tests/pipeline.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T017` -> GATE PASS
+- Deviations: none
+- Learnings: `createPipeline().analyze` decodes and NMSes into at most 5 faces, aligns each with `SFace` landmarks, and returns source-space detections with unit embeddings.
