@@ -144,3 +144,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T011` -> GATE PASS
 - Deviations: none
 - Learnings: Tensors are NCHW float32 with 0..255 values; BGR for YuNet and RGB for SFace; `scaleDetection` divides by the letterbox scale.
+
+### T012: Compute the five-point similarity transform and L2 normalisation
+- Result: GATE PASS
+- Files changed: site/app/js/align.js, site/app/tests/align.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T012` -> GATE PASS
+- Deviations: none
+- Learnings: `similarityTransform` returns canvas `setTransform` args `[a, b, -b, a, e, f]` from a least-squares fit.
