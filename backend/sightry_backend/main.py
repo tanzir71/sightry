@@ -91,10 +91,12 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
         app_instance.state.library_scan_service.start()
+        # @seam:lifespan-start
         try:
             yield
         finally:
             app_instance.state.library_scan_service.stop()
+            # @seam:lifespan-stop
 
     app = FastAPI(title="Sightry", version="0.1.0", lifespan=lifespan)
     app.state.settings = resolved_settings
@@ -103,6 +105,7 @@ def create_app(
     app.state.embedder_mode = provider_bundle.mode
     app.state.embedder_warning = provider_bundle.warning
     app.state.library_scan_service = library_scan_service
+    # @seam:compose
 
     templates = Jinja2Templates(directory=str(PACKAGE_DIR / "templates"))
     app.mount("/static", StaticFiles(directory=str(PACKAGE_DIR / "static")), name="static")
@@ -345,7 +348,9 @@ def create_app(
         crop_path = _store_crop_if_enabled(sighting, resolved_settings)
         if crop_path is not None:
             sighting = sighting.model_copy(update={"crop_path": str(crop_path)})
-        return repo.create_sighting(sighting)
+        created = repo.create_sighting(sighting)
+        # @seam:after-alert
+        return created
 
     @app.get("/sightings", response_model=list[Sighting])
     def sightings() -> list[Sighting]:
@@ -405,6 +410,7 @@ def create_app(
             ],
         }
 
+    # @seam:routes
     return app
 
 

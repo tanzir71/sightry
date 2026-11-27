@@ -23,6 +23,7 @@ class Settings:
     cooldown_seconds: int
     store_crops: bool
     library_scan_interval_seconds: float = 30.0
+    notify_config_path: Path | None = None
 
     @classmethod
     def from_env(cls, *, testing: bool = False) -> Settings:
@@ -47,6 +48,9 @@ class Settings:
             cooldown_seconds=int(_env("COOLDOWN_SECONDS", "60")),
             store_crops=_env("STORE_CROPS", "true").lower() in {"1", "true", "yes", "on"},
             library_scan_interval_seconds=float(_env("LIBRARY_SCAN_INTERVAL_SECONDS", "30")),
+            notify_config_path=Path(
+                _env("NOTIFY_PATH", str(data_dir / "notify.yaml"))
+            ).expanduser(),
         )
 
 

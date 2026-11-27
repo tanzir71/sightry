@@ -32,3 +32,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C0` -> GATE PASS
 - Deviations: none
 - Learnings: The v0.1 suite, ruff check and ruff format are green on Python 3.13.
+
+### T001: Create the backend v0.2 skeleton: stubs, seam anchors and settings
+- Result: GATE PASS
+- Files changed: backend/sightry_backend/events.py, backend/sightry_backend/sse.py, backend/sightry_backend/notify/__init__.py, backend/sightry_backend/notify/config.py, backend/sightry_backend/notify/webhook.py, backend/sightry_backend/notify/apprise_sender.py, backend/sightry_backend/notify/notifier.py, backend/tests/test_v02_skeleton.py, backend/sightry_backend/main.py, backend/sightry_backend/config.py, pyproject.toml
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T001` -> GATE PASS
+- Deviations: `pyproject.toml` already needed a setuptools package-discovery block for `handover/` to coexist with the flat layout; it was committed separately as an init fix before this card, so the apprise edit is the only T001 pyproject change here.
+- Learnings: Seam anchors live in `main.py` at the end of `create_app` and in the lifespan; all v0.2 modules are importable stubs.
