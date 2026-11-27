@@ -200,3 +200,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C3` -> GATE PASS
 - Deviations: none
 - Learnings: All 45 web-core tests, the real-model smoke test and the asset-fetcher tests pass together.
+
+### T018: Render the top bar and first-run screen, and write the full stylesheet
+- Result: GATE PASS
+- Files changed: site/app/js/views/shell.js, site/app/app.css, site/app/tests/views-shell.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T018` -> GATE PASS
+- Deviations: none
+- Learnings: Views return HTML strings; `escapeHtml` is the shared escaper; `app.css` is flat colour only with no gradient, shadow or italic text.
