@@ -239,7 +239,7 @@ def test_background_library_scan_ingests_new_photos_and_deduplicates_changed_pat
         deadline = time.monotonic() + 2
         while time.monotonic() < deadline:
             targets = client.get("/targets").json()["targets"]
-            if targets:
+            if targets and targets[0]["embeddings"]:
                 break
             time.sleep(0.05)
 
@@ -254,7 +254,7 @@ def test_background_library_scan_ingests_new_photos_and_deduplicates_changed_pat
                 break
             time.sleep(0.05)
 
-        assert len(client.get("/targets").json()["targets"][0]["embeddings"]) == 1
+        assert len(targets[0]["embeddings"]) == 1
 
 
 def test_library_scanner_deduplicates_same_path_when_photo_changes(tmp_path):

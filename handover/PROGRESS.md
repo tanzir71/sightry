@@ -18,3 +18,10 @@ checkpoint.
 - (none yet)
 
 ## Log
+
+### F001: Make the background library scan test wait for embeddings
+- Result: GATE PASS
+- Files changed: backend/tests/test_spec_completion_backend.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card F001` -> GATE PASS (twice)
+- Deviations: none
+- Learnings: The test now polls until the first target has an embedding and asserts on the loop's last read.
