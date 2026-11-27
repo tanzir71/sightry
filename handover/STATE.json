@@ -1,0 +1,203 @@
+{
+    "schema":  "deepseek-handover/state-v1",
+    "cards":  {
+                  "F001":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "C0":  {
+                             "status":  "passed",
+                             "sessions":  1,
+                             "updated":  "2026-11-28 01:40:56",
+                             "note":  "gate passed"
+                         },
+                  "T001":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T002":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "C1":  {
+                             "status":  "passed",
+                             "sessions":  1,
+                             "updated":  "2026-11-28 01:40:56",
+                             "note":  "gate passed"
+                         },
+                  "T003":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T004":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T005":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T006":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T007":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T008":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "S001":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "S002":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "S003":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "C2":  {
+                             "status":  "passed",
+                             "sessions":  1,
+                             "updated":  "2026-11-28 01:40:56",
+                             "note":  "gate passed"
+                         },
+                  "T009":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T010":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T011":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T012":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T013":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T014":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T015":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T016":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T017":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "S004":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "C3":  {
+                             "status":  "passed",
+                             "sessions":  1,
+                             "updated":  "2026-11-28 01:40:56",
+                             "note":  "gate passed"
+                         },
+                  "T018":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T019":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T020":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T021":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "S005":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "T022":  {
+                               "status":  "passed",
+                               "sessions":  1,
+                               "updated":  "2026-11-28 01:40:56",
+                               "note":  "gate passed"
+                           },
+                  "C4":  {
+                             "status":  "passed",
+                             "sessions":  1,
+                             "updated":  "2026-11-28 01:40:56",
+                             "note":  "gate passed"
+                         }
+              }
+}

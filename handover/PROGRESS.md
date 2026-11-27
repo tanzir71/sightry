@@ -242,3 +242,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T022` -> GATE PASS
 - Deviations: none
 - Learnings: The landing page now links `app/`; all site links are relative, and the Pages workflow fetches pinned assets before uploading `site/`.
+
+### C4: Phase 4 checkpoint: Sightry Web and the Pages site are complete
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C4` -> GATE PASS
+- Deviations: none
+- Learnings: The full pytest suite, lint, the asset fetcher and all 66 Sightry Web tests pass together; the handover build is complete.
