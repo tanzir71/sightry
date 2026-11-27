@@ -228,3 +228,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T021` -> GATE PASS
 - Deviations: none
 - Learnings: The report viewer uses `<progress>` bars (no inline widths) and all views stay free of `style=`, `<script`, `<i>` and `<em>`.
+
+### S005: Compose the web core and views in app.js
+- Result: GATE PASS
+- Files changed: site/app/js/app.js, site/app/tests/app-imports.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S005` -> GATE PASS
+- Deviations: none
+- Learnings: `app.js` is the only DOM/camera/IndexedDB/Notification module; it auto-boots only when `document` exists and shares `REQUIRED_IDS` with the index.html test.
