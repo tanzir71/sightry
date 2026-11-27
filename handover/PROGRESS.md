@@ -235,3 +235,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S005` -> GATE PASS
 - Deviations: none
 - Learnings: `app.js` is the only DOM/camera/IndexedDB/Notification module; it auto-boots only when `document` exists and shares `REQUIRED_IDS` with the index.html test.
+
+### T022: Serve the site from a GitHub Pages project path
+- Result: GATE PASS
+- Files changed: site/index.html, site/demo/index.html, .github/workflows/pages.yml, backend/tests/test_site_paths.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T022` -> GATE PASS
+- Deviations: none
+- Learnings: The landing page now links `app/`; all site links are relative, and the Pages workflow fetches pinned assets before uploading `site/`.
