@@ -151,3 +151,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T012` -> GATE PASS
 - Deviations: none
 - Learnings: `similarityTransform` returns canvas `setTransform` args `[a, b, -b, a, e, f]` from a least-squares fit.
+
+### T013: Match embeddings and gate alerts
+- Result: GATE PASS
+- Files changed: site/app/js/match.js, site/app/tests/match.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T013` -> GATE PASS
+- Deviations: none
+- Learnings: The alert gate keeps a 3-sample window and a per-person cooldown map; `bestMatch` returns `{personId, name, score}`.
