@@ -287,3 +287,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C101` -> GATE PASS
 - Deviations: none
 - Learnings: The full suite, lint and 66 web tests stay green with the new UI kit and token tests.
+
+### T110: Build the landing shell with head, nav, final call to action and footer
+- Result: GATE PASS
+- Files changed: site/index.html, site/landing.css, site/styles.css (deleted), backend/tests/test_landing.py, backend/tests/test_site_paths.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T110` -> GATE PASS
+- Deviations: none
+- Learnings: The landing shell links tokens.css and components.css, leaves six `slot:` markers for T111-T116, and drops the old styles.css.

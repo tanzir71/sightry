@@ -81,3 +81,11 @@ def test_shell_has_nav_final_call_to_action_and_footer():
     assert "A tanziro.com project" in HTML
     for selector in (".nav", ".final-box", ".footer"):
         assert f"\n{selector} {{" in CSS, selector
+
+
+def test_hero_card_sections():
+    _has_section(
+        "hero",
+        ["Recognizes the people you choose.", "Forgets everyone else."],
+        [".hero", ".hero-title", ".stream", ".stream-m"],
+    )
