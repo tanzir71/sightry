@@ -308,3 +308,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T112` -> GATE PASS
 - Deviations: none
 - Learnings: The privacy section is the paper-themed half of the page, with the four-column ledger on desktop and the never-list on mobile.
+
+### T113: Fill the try-in-browser section
+- Result: GATE PASS
+- Files changed: site/index.html, site/landing.css, backend/tests/test_landing.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T113` -> GATE PASS
+- Deviations: T113's edits were captured by the T112 commit because the commit and edits ran in one parallel batch; the T113 gate passed independently against HEAD.
+- Learnings: The try section pairs three steps and the network pill with the desktop browser mock, which hides below 1280px.
