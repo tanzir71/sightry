@@ -357,3 +357,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T121` -> GATE PASS
 - Deviations: none
 - Learnings: Reports default `camera` to `Webcam`, keep an explicit camera, and reject a non-string camera while still parsing v0.2 files without one.
+
+### T122: Restyle the top bar and first-run views
+- Result: GATE PASS
+- Files changed: site/app/js/views/shell.js, site/app/tests/views-shell.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T122` -> GATE PASS
+- Deviations: none
+- Learnings: `views/shell.js` exports the shared `icon`, `snapshot`, `initial` helpers; the first-run screen preloads every asset so the request pill stays at 0.
