@@ -371,3 +371,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T123` -> GATE PASS
 - Deviations: none
 - Learnings: The enroll panel renders five shot slots, a photo drop zone, an optional folder import, a lock note and the in-browser library.
+
+### T124: Restyle the watch panel, counters, alert and mobile sheet
+- Result: GATE PASS
+- Files changed: site/app/js/views/watch.js, site/app/tests/views-watch.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T124` -> GATE PASS
+- Deviations: none
+- Learnings: `views/watch.js` now exports the watch panel, counters, alert card, mobile sheet, pause button and `shortTime`.
