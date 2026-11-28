@@ -98,7 +98,53 @@
   </div>
 </section>
 
-<!-- slot:privacy -->
+<section class="works d-only" aria-label="Works with">
+  <p class="t-caps c-tertiary">Works with</p>
+  <ul class="works-list t-label-m c-secondary">
+    <li>Any RTSP camera</li><li>Reolink</li><li>TP-Link Tapo</li><li>UniFi via RTSP</li><li>go2rtc</li><li>Frigate</li><li>Home Assistant</li><li>USB webcam</li>
+  </ul>
+</section>
+
+<section class="privacy" id="privacy">
+  <div class="privacy-head">
+    <div class="privacy-title">
+      <p class="t-caps c-ink-2">The privacy rule</p>
+      <h2 class="t-h1 c-ink d-only">Most face recognition keeps a little of everyone. Sightry keeps only the people you asked for.</h2>
+      <h2 class="t-h2 c-ink m-only">Sightry keeps only the people you asked for.</h2>
+    </div>
+    <div class="privacy-side">
+      <p class="t-body-l c-ink-2 d-only">A frame lives in memory just long enough to find a face and compare it. If the face is not in your library, it is dropped on the spot. No crop, no embedding, no log line.</p>
+      <p class="t-body-m c-ink-2 m-only">Frames live in memory just long enough to compare a face. Unknown faces are dropped: no crop, no embedding, no log line.</p>
+      <a class="t-label-m c-ink d-only" href="https://github.com/tanzir71/sightry#privacy">Read the privacy design →</a>
+    </div>
+  </div>
+
+  <div class="ledger d-only" role="table" aria-label="What gets written to disk">
+    <div class="ledger-row ledger-headrow" role="row">
+      <span class="t-caps c-ink-2" role="columnheader">What gets written to disk</span>
+      <span class="t-caps c-ink ledger-us" role="columnheader">Sightry</span>
+      <span class="t-caps c-ink-2" role="columnheader">Typical NVR face recognition</span>
+      <span class="t-caps c-ink-2" role="columnheader">Cloud doorbell plans</span>
+    </div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Raw video</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Recorded, by design</span><span role="cell">Uploaded, per plan</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Frames with passers-by</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Recorded</span><span role="cell">Uploaded</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Unknown face crops</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Kept for training (Frigate: last 200 attempts)</span><span role="cell">"Unfamiliar faces" library (Ring: removed after 30 days)</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Unknown face embeddings</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Depends on the tool</span><span role="cell">Processed in the cloud</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Your reference photos</span><span class="ledger-us t-label-m c-ink" role="cell">In a folder you choose</span><span role="cell">Local</span><span role="cell">Cloud</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Confirmed-match thumbnail</span><span class="ledger-us t-label-m c-ink" role="cell">Optional, per person</span><span role="cell">Kept with recordings</span><span role="cell">Cloud</span></div>
+  </div>
+  <p class="privacy-source t-body-s c-ink-2 d-only">Based on public documentation checked in November 2026: Frigate face recognition docs (save_attempts defaults to 200 recent attempts, including unknown faces); Ring support pages and statements on Familiar Faces (unidentified faces are removed after 30 days). Your setup may differ.</p>
+
+  <ul class="never-list m-only" aria-label="Never written to disk">
+    <li><span>Raw video</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Passer-by frames</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Unknown face crops</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Unknown embeddings</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Reference photos</span><b>Your folder</b></li>
+    <li><span>Match thumbnail</span><b>Optional</b></li>
+  </ul>
+  <a class="t-label-m c-ink m-only" href="#compare">Compare with NVRs and cloud doorbells →</a>
+</section>
 
 <!-- slot:try -->
 

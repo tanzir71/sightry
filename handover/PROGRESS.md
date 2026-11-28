@@ -294,3 +294,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T110` -> GATE PASS
 - Deviations: none
 - Learnings: The landing shell links tokens.css and components.css, leaves six `slot:` markers for T111-T116, and drops the old styles.css.
+
+### T111: Fill the landing hero
+- Result: GATE PASS
+- Files changed: site/index.html, site/landing.css, backend/tests/test_landing.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T111` -> GATE PASS
+- Deviations: T110's changes were committed after T111's edits were applied, so the hero shares the T110 commit; the T111 gate passed independently against HEAD.
+- Learnings: The hero uses two streams: `.stream` for desktop and `.stream-m` from 1279px down.

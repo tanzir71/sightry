@@ -89,3 +89,15 @@ def test_hero_card_sections():
         ["Recognizes the people you choose.", "Forgets everyone else."],
         [".hero", ".hero-title", ".stream", ".stream-m"],
     )
+
+
+def test_privacy_card_sections():
+    _has_section("works", [], [])
+    _has_section(
+        "privacy",
+        [
+            "Most face recognition keeps a little of everyone.",
+            "Sightry keeps only the people you asked for.",
+        ],
+        [".works", ".privacy", ".ledger", ".ledger-row"],
+    )
