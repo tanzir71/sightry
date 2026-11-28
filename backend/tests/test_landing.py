@@ -121,3 +121,15 @@ def test_ways_card_sections():
         ],
         [".ways", ".way", ".alerts", ".phone"],
     )
+
+
+def test_compare_card_sections():
+    _has_section("accuracy", [], [])
+    _has_section(
+        "compare",
+        [
+            "Built to be right on an ordinary CPU.",
+            "Keep your cameras. Drop the face-recognition subscription.",
+        ],
+        [".accuracy", ".vote", ".compare", ".prices"],
+    )

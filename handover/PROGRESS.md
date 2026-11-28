@@ -322,3 +322,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T114` -> GATE PASS
 - Deviations: none
 - Learnings: The three ways collapse from a three-column grid to a single row layout on mobile; the phone mock is desktop-only.
+
+### T115: Fill the accuracy and compare sections
+- Result: GATE PASS
+- Files changed: site/index.html, site/landing.css, backend/tests/test_landing.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T115` -> GATE PASS
+- Deviations: none
+- Learnings: The accuracy sample vote uses absolutely positioned bars on a shared threshold line; the compare prices stay three-up even on mobile.
