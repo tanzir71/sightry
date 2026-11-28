@@ -343,3 +343,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C110` -> GATE PASS
 - Deviations: none
 - Learnings: The landing page is complete with the Figma order and copy, the UI kit, self-hosted fonts and icons, and no slot markers or inline styles.
+
+### T120: Add capture-quality checks for enrollment
+- Result: GATE PASS
+- Files changed: site/app/js/quality.js, site/app/tests/quality.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T120` -> GATE PASS
+- Deviations: none
+- Learnings: `quality.js` is pure: it derives size/light/prompt chips and the five-step pose prompt from faces, frame height and mean luma.
