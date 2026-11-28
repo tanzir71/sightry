@@ -336,3 +336,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T116` -> GATE PASS
 - Deviations: none
 - Learnings: `main.js` handles the mobile menu and keeps one FAQ answer open; all landing slot markers are now filled.
+
+### C110: Phase 7 checkpoint: the landing page matches the Figma page
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C110` -> GATE PASS
+- Deviations: none
+- Learnings: The landing page is complete with the Figma order and copy, the UI kit, self-hosted fonts and icons, and no slot markers or inline styles.
