@@ -187,7 +187,62 @@
   </div>
 </section>
 
-<!-- slot:ways -->
+<section class="ways" id="integrations">
+  <div class="section-head">
+    <p class="t-caps c-known">Fits your setup</p>
+    <h2 class="t-h1 d-only">Run it on its own, or as the face layer for what you already use.</h2>
+  </div>
+  <div class="ways-cards">
+    <article class="card way">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#terminal"></use></svg>
+      <div class="way-text"><h3 class="t-h3">Standalone</h3><p class="t-body-m c-secondary d-only">Any Windows, macOS or Linux machine. Point it at RTSP cameras, a webcam or a video file.</p><p class="t-body-s c-secondary m-only">Windows, macOS or Linux. RTSP, webcam or video file.</p></div>
+      <pre class="code d-only">uvx sightry
+# or
+docker compose up -d</pre>
+      <p class="way-chips d-only"><span class="chip">No GPU needed</span><span class="chip">Windows installer</span></p>
+    </article>
+    <article class="card way">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#viewfinder"></use></svg>
+      <div class="way-text"><h3 class="t-h3">Beside Frigate</h3><p class="t-body-m c-secondary d-only">Listens to frigate/events, recognizes the person in memory and writes the name back as a sub_label. It covers what Double Take did, without a GPU.</p><p class="t-body-s c-secondary m-only">Writes the name back as a sub_label. No GPU.</p></div>
+      <pre class="code d-only">frigate:
+  url: http://frigate.local:5000
+  write_sub_label: true</pre>
+      <p class="way-chips d-only"><span class="chip chip-warn">Turn off Frigate face_recognition</span></p>
+    </article>
+    <article class="card way">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#home"></use></svg>
+      <div class="way-text"><h3 class="t-h3">With Home Assistant</h3><p class="t-body-m c-secondary d-only">MQTT discovery creates a sensor for each person and camera, so automations work without a custom integration.</p><p class="t-body-s c-secondary m-only">MQTT discovery: a sensor for each person.</p></div>
+      <pre class="code d-only">binary_sensor.ada_seen: on
+sensor.ada_last_camera: front_door</pre>
+      <p class="way-chips d-only"><span class="chip">MQTT discovery</span><span class="chip">Node-RED ready</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="alerts d-only">
+  <div class="alerts-copy">
+    <div class="alerts-head">
+      <p class="t-caps c-known">Alerts</p>
+      <h2 class="t-h1">Alerts on your phone, with nothing new to sign up for.</h2>
+      <p class="t-body-l c-secondary">Sightry sends through Apprise, so ntfy, Gotify, Pushover, Telegram, Discord, email and plain webhooks all work. Alerts are text-only by default. You choose, per destination, whether a thumbnail goes with them.</p>
+    </div>
+    <ul class="targets">
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span>ntfy, self-hosted</span><span class="chip chip-known">Stays on your network</span></li>
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#home"></use></svg><span>Home Assistant</span><span class="chip chip-known">Stays on your network</span></li>
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#plug"></use></svg><span>MQTT and webhooks</span><span class="chip chip-known">Stays on your network</span></li>
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#send"></use></svg><span>Telegram, Pushover, Discord</span><span class="chip chip-warn">Leaves your machine</span></li>
+    </ul>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="phone-screen">
+      <p class="t-label-m c-secondary phone-date">Friday 27 November</p>
+      <p class="t-display-l phone-time">08:24</p>
+      <div class="notif n1"><p class="notif-top t-mono-s c-tertiary"><span>SIGHTRY · NTFY</span><span>now</span></p><p class="t-label-m">Ada is at the front door</p><p class="t-body-s c-secondary">Front door · score 0.86</p></div>
+      <div class="notif n2"><p class="notif-top t-mono-s c-tertiary"><span>SIGHTRY · NTFY</span><span>14m ago</span></p><p class="t-label-m">Sam arrived</p><p class="t-body-s c-secondary">Driveway · score 0.81</p></div>
+      <p class="t-caps c-tertiary phone-caption">Text-only by default</p>
+    </div>
+  </div>
+</section>
 
 <!-- slot:compare -->
 

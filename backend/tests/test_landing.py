@@ -109,3 +109,15 @@ def test_try_card_sections():
         ["Try it on your own face before you install anything."],
         [".try", ".steps", ".browser"],
     )
+
+
+def test_ways_card_sections():
+    _has_section("ways", [], [])
+    _has_section(
+        "alerts",
+        [
+            "Run it on its own, or as the face layer for what you already use.",
+            "Alerts on your phone, with nothing new to sign up for.",
+        ],
+        [".ways", ".way", ".alerts", ".phone"],
+    )
