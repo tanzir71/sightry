@@ -1,10 +1,367 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071018"><meta name="description" content="Sightry matches known faces from home cameras on one Windows PC. Raw frames never touch disk."><meta property="og:title" content="Sightry — local face matching for home cameras"><meta property="og:description" content="Know when someone you know shows up. Nothing leaves your PC."><meta property="og:image" content="og.svg"><title>Sightry — local camera alerts, no cloud</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><script src="main.js" defer></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="nav shell"><a class="brand" href="./"><span class="mark"><i></i></span><b>Sightry</b></a><nav><a href="#privacy">Privacy</a><a href="#system">How it works</a><a href="#scope">Scope</a><a href="#faq">FAQ</a></nav><div class="nav-actions"><a href="https://github.com/tanzir71/sightry">Source</a><a href="app/">Web app</a><a class="button compact" href="demo/">Open synthetic demo ↗</a></div></header>
-<main id="main"><section class="hero shell"><div class="hero-copy reveal"><p class="eyebrow"><i></i> Local face matching · one Windows PC</p><h1>Know when someone you know shows up.<br><em>Nothing leaves your PC.</em></h1><p class="lead">Point Sightry at RTSP cameras, a webcam, or video files. It samples frames, matches against folders of your reference photos, and sends debounced alerts—without uploading faces or becoming a 24/7 recorder.</p><div class="hero-actions"><a class="button primary" href="demo/">Watch the synthetic camera <span>→</span></a><a class="button" href="https://github.com/tanzir71/sightry#install">Install locally</a></div><div class="facts"><span><b>0</b>raw frames stored</span><span><b>2/3</b>match debounce</span><span><b>1</b>Windows machine</span></div></div><div class="camera-frame reveal delay"><div class="cam-top"><span><i></i> FRONT DOOR · SYNTHETIC</span><code>mock:synthetic</code><b>● LIVE</b></div><div class="cam-view"><div class="grid"></div><div class="hall"><i></i><i></i><i></i></div><div class="person"><span></span><b></b></div><div class="face-box"><span>ADA · 0.91</span></div><div class="scanline"></div><span class="timestamp">2026-07-13&nbsp;&nbsp;08:24:17</span><span class="privacy-tag">RAW FRAME · MEMORY ONLY</span></div><div class="cam-bottom"><span><i></i> MATCH CONFIRMED</span><p>Ada arrived at Front Door</p><b>2 of 3 sampled frames</b></div></div></section><section class="signal"><div class="shell"><span>RTSP</span><i></i><span>WEBCAM</span><i></i><span>VIDEO FILE</span><i></i><span>MOCK:SYNTHETIC</span><i></i><strong>ALL PROCESSING LOCAL</strong></div></section>
-<section id="privacy" class="privacy section shell"><div class="section-head"><div><p class="eyebrow">A hard privacy boundary</p><h2>Unknown faces vanish.<br>Raw video never lands.</h2></div><p>Every camera frame lives only long enough to sample, detect, embed, compare, and discard. The database stores event metadata—not a hidden video archive.</p></div><div class="privacy-flow"><article><span>01 / MEMORY</span><div class="memory-visual"><i></i><i></i><i></i><b>FRAME</b></div><h3>Sample in memory</h3><p>Camera workers sample every Nth frame. Unsampled frames are released without inference.</p></article><div class="flow-arrow">→</div><article><span>02 / MATCH</span><div class="vectors"><i></i><i></i><i></i><b>0.91</b></div><h3>Compare locally</h3><p>Face embeddings are compared with the person library stored on your machine.</p></article><div class="flow-arrow">→</div><article><span>03 / DISCARD</span><div class="discard"><i>×</i><b>UNKNOWN</b></div><h3>Discard the unknown</h3><p>No match means no crop, no event image, and no persisted face data.</p></article></div><div class="privacy-rule"><b>THE RULE</b><p>Persisted imagery is limited to photos you placed in the person library and—only when enabled—cropped thumbnails of confirmed matches.</p><span>Never raw frames · never video</span></div></section>
-<section id="system" class="system-section"><div class="shell"><div class="section-head"><div><p class="eyebrow">Small system, clear job</p><h2>Alerting without<br>the homelab tax.</h2></div><p>Two local Python processes: a desktop camera node for matching and a FastAPI dashboard for the person library, cameras, and events.</p></div><div class="architecture"><div class="sources"><span>RTSP camera</span><span>webcam:0</span><span>mock:file:</span><span>mock:synthetic</span></div><div class="connector">frames<i>→</i><small>memory only</small></div><article class="node"><span>DESKTOP NODE</span><h3>sightry-client</h3><ul><li>Camera workers + hot reload</li><li>InsightFace or deterministic mock</li><li>2-of-3 debounce + cooldown</li><li>Unknown face discard</li></ul></article><div class="connector">local HTTP<i>↔</i><small>targets + alerts</small></div><article class="node backend"><span>LOCAL DASHBOARD</span><h3>FastAPI · :8420</h3><ul><li>People + reference photos</li><li>Cameras + health</li><li>Sightings + cleanup</li><li>SQLite under ~/.sightry</li></ul></article></div><div class="command"><span><i></i><i></i><i></i> POWERSHELL</span><code><b>$</b> $env:SIGHTRY_EMBEDDER="mock"<br><b>$</b> sightry-backend<br><b>$</b> sightry-client --camera mock:synthetic<br><br><em>✓ Front Door LIVE · raw frames remain in memory</em></code></div></div></section>
-<section class="section shell behavior"><div class="section-head"><div><p class="eyebrow">Fewer false alarms</p><h2>A match is a sequence,<br>not a single score.</h2></div><p>Sightry requires two matching hits in a three-sample window before alerting, then suppresses repeat alerts for that person during the configured cooldown.</p></div><div class="gate-demo"><div class="sample"><span>FRAME 105</span><b class="hit">ADA · 0.88</b><small>1 / 3 · hold</small></div><i>→</i><div class="sample"><span>FRAME 110</span><b class="miss">UNKNOWN</b><small>1 / 3 · hold</small></div><i>→</i><div class="sample"><span>FRAME 115</span><b class="hit">ADA · 0.91</b><small>2 / 3 · alert</small></div><i>→</i><div class="sample cooldown"><span>NEXT 60 SEC</span><b>COOLDOWN</b><small>repeat suppressed</small></div></div></section>
-<section id="scope" class="scope section shell"><div class="section-head"><div><p class="eyebrow">Honest scope</p><h2>Recognition alerts.<br>Not another NVR.</h2></div></div><div class="scope-grid"><article class="yes"><span>WHAT IT IS</span><h3>One-machine presence alerts</h3><ul><li>Known-person matching</li><li>RTSP, webcam, file, and synthetic sources</li><li>Local person library</li><li>Debounced sightings and cooldowns</li><li>Optional confirmed-match crops</li></ul></article><article class="no"><span>WHAT IT IS NOT</span><h3>A multi-site video recorder</h3><ul><li>No 24/7 recording or playback timeline</li><li>No cloud account or mobile service</li><li>No multi-node orchestration</li><li>No unknown-person archive</li><li>No promise of forensic identification</li></ul></article><article class="model"><span>MODEL CHOICE</span><h3>Start without the model</h3><p>The deterministic mock embedder keeps setup and tests working. Install InsightFace and the <code>buffalo_l</code> model locally when you want real embeddings.</p><a href="https://github.com/tanzir71/sightry#install">Model setup ↗</a></article></div></section>
-<section class="demo-callout"><div class="shell"><div><p class="eyebrow">The demo mirrors real code</p><h2><code>mock:synthetic</code><br>is not a marketing invention.</h2><p>The Python client ships a tested synthetic capture source: a dark 640×360 frame with an amber circle moving on a sine wave. The browser demo mirrors that source and the real debounce/cooldown rules in JavaScript.</p><a class="button primary" href="demo/">Run the synthetic dashboard →</a></div><div class="code-card"><span>client/sightry_client/camera.py</span><code>if source == <b>"mock:synthetic"</b>:<br>&nbsp;&nbsp;&nbsp;&nbsp;return SyntheticCapture(camera_id)<br><br>x = sin(frame_index / 18.0)<br>canvas.circle(x, amber)<br><br><em># frame is never written to disk</em></code></div></div></section>
-<section id="faq" class="faq section shell"><div><p class="eyebrow">Questions answered</p><h2>Before you add a camera.</h2></div><div><details><summary>Is video stored?<span>+</span></summary><p>No. Raw frames and video are never written to disk. Non-matches are discarded in memory. You can optionally store a cropped thumbnail only for a confirmed known-person match.</p></details><details><summary>What happens to unknown faces?<span>+</span></summary><p>They are discarded in memory. Sightry is built around a reference library of people you choose, not an archive of everyone a camera sees.</p></details><details><summary>What hardware do I need?<span>+</span></summary><p>A normal Windows PC that can reach your RTSP cameras, webcam, or files. The optional InsightFace model benefits from capable hardware, but the project also includes a deterministic mock embedder.</p></details><details><summary>Is this a replacement for Frigate or Blue Iris?<span>+</span></summary><p>No. Those products address broader NVR and video-management needs. Sightry is narrowly focused on local known-person alerts with a smaller setup.</p></details><details><summary>Does the demo access my camera?<span>+</span></summary><p>No. It draws the same synthetic moving shape in a browser canvas and makes no camera, media, upload, or model request.</p></details></div></section><section class="closing"><div class="shell"><div><p class="eyebrow">See the privacy boundary move</p><h2>One synthetic camera.<br>Zero frames on disk.</h2></div><a class="button light" href="demo/">Open the demo →</a></div></section></main><footer class="footer shell"><a class="brand" href="./"><span class="mark"><i></i></span><b>Sightry</b></a><p>Local presence alerts for one Windows PC.</p><div><a href="#privacy">Privacy</a><a href="demo/">Synthetic demo</a><a href="https://github.com/tanzir71/sightry">Source</a><a href="llms.txt">llms.txt</a></div></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sightry · Local face alerts for the cameras you already have</title>
+<meta name="description" content="Sightry recognizes the people you choose on the cameras you already have, and forgets everyone else. Local, free, no cloud account.">
+<meta name="theme-color" content="#0B0E10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sightry · Recognizes the people you choose. Forgets everyone else.">
+<meta property="og:description" content="Local face alerts for the cameras you already have. No video archive, no cloud account, no subscription.">
+<meta property="og:url" content="https://tanzir71.github.io/sightry/">
+<meta property="og:image" content="https://tanzir71.github.io/sightry/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/host-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/host-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/ui/tokens.css">
+<link rel="stylesheet" href="assets/ui/components.css">
+<link rel="stylesheet" href="landing.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+
+<header class="nav" id="top">
+  <a class="nav-logo" href="./" aria-label="Sightry home"><img src="assets/logo.svg" width="108" height="32" alt="Sightry"></a>
+  <nav class="nav-links" id="nav-links" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#integrations">Integrations</a>
+    <a href="#compare">Compare</a>
+    <a href="https://github.com/tanzir71/sightry#readme">Docs</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="btn btn-s btn-ghost" href="https://github.com/tanzir71/sightry">GitHub<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#code"></use></svg></a>
+    <a class="btn btn-s btn-primary" href="app/">Try in browser<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a>
+  </div>
+  <button class="btn btn-s btn-secondary nav-menu" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+</header>
+
+<main>
+<section class="hero">
+  <p class="t-caps c-known"><span class="m-only">Local face alerts</span><span class="d-only">Local face alerts for the cameras you already have</span></p>
+  <h1 class="hero-title">Recognizes the people you choose. <span class="c-tertiary">Forgets everyone else.</span></h1>
+  <p class="hero-lead d-only">Sightry watches your existing cameras for the people you have enrolled, like family, a carer or the dog walker, and tells you when they arrive. Every other face is compared in memory and dropped. No video archive, no cloud account, no subscription.</p>
+  <p class="hero-lead m-only">Sightry watches your cameras for the people you enrolled and tells you when they arrive. Every other face is compared in memory and dropped.</p>
+  <div class="hero-ctas">
+    <a class="btn btn-primary" href="app/">Try it in your browser<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a>
+    <a class="btn btn-secondary" href="https://github.com/tanzir71/sightry#install">Install on your PC<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
+    <code class="command d-only">uvx sightry</code>
+  </div>
+  <p class="hero-note t-body-s c-tertiary d-only">The browser version needs no install or sign-up. It runs from GitHub Pages, loads its models once, and then makes no network requests.</p>
+
+  <div class="stream d-only" aria-label="How a frame is handled: compared in memory, kept only if it matches someone you enrolled">
+    <p class="t-caps c-tertiary stream-incoming">Incoming · front door · 1 of every 5 frames</p>
+    <div class="snapshot size-104 stream-in s1"><img src="assets/portraits/pose-1.svg" alt=""></div>
+    <div class="snapshot size-104 stream-in s2"><img src="assets/portraits/pose-2.svg" alt=""></div>
+    <div class="snapshot snapshot-alt size-104 stream-in s3"><img src="assets/portraits/pose-3.svg" alt=""></div>
+    <div class="snapshot size-104 stream-in s4"><img src="assets/portraits/pose-1.svg" alt=""></div>
+    <div class="stream-gate"></div>
+    <div class="stream-gate-label"><span class="t-caps c-known">Compare in memory</span><span class="t-mono-s c-tertiary">~40 ms on CPU</span></div>
+    <div class="stream-tick t1"></div>
+    <div class="stream-tick t2"></div>
+    <p class="t-caps c-known stream-kept">Kept · 1 event</p>
+    <div class="snapshot size-112 stream-match"><img src="assets/portraits/pose-2.svg" alt=""></div>
+    <div class="detection stream-detection"><span class="detection-tag">0.86</span><span class="detection-box"></span></div>
+    <div class="alert-card stream-alert">
+      <div class="snapshot"><img src="assets/portraits/pose-1.svg" alt=""></div>
+      <div class="alert-body"><p class="alert-title">Ada is at the front door</p><p class="alert-meta">0.86 · 2 of 3 samples · 08:24</p></div>
+      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>
+    </div>
+    <p class="t-caps c-tertiary stream-forgotten">Forgotten · 3 faces</p>
+    <div class="snapshot size-88 stream-gone g1"><img src="assets/portraits/pose-dissolved.svg" alt=""></div>
+    <div class="snapshot size-88 stream-gone g2"><img src="assets/portraits/pose-dissolved.svg" alt=""></div>
+    <div class="snapshot size-88 stream-gone g3"><img src="assets/portraits/pose-dissolved.svg" alt=""></div>
+    <div class="stream-note"><p class="t-label-m">Not in your library</p><p class="t-mono-s c-tertiary">dropped in memory<br>0 bytes written</p></div>
+    <p class="t-caps c-secondary stream-ledger"><span>Frames written&nbsp;&nbsp;0</span><span>Unknown faces kept&nbsp;&nbsp;0</span><span>Alerts sent&nbsp;&nbsp;1</span></p>
+  </div>
+
+  <div class="stream-m m-only" aria-label="How a frame is handled">
+    <p class="t-caps c-tertiary sm-incoming">Incoming</p>
+    <div class="snapshot snapshot-alt size-72 sm-in i1"><img src="assets/portraits/pose-3.svg" alt=""></div>
+    <div class="snapshot size-72 sm-in i2"><img src="assets/portraits/pose-1.svg" alt=""></div>
+    <div class="snapshot size-72 sm-in i3"><img src="assets/portraits/pose-2.svg" alt=""></div>
+    <div class="sm-gate"></div>
+    <p class="t-caps c-known sm-gate-label">Compare in memory</p>
+    <div class="snapshot snapshot-alt size-64 sm-match"><img src="assets/portraits/pose-3.svg" alt=""></div>
+    <div class="sm-match-text"><p class="t-label-m">Ada is at the front door</p><p class="t-mono-s c-tertiary">0.86 · 2 of 3 samples</p></div>
+    <div class="snapshot size-56 sm-gone d1"><img src="assets/portraits/pose-dissolved.svg" alt=""></div>
+    <div class="snapshot size-56 sm-gone d2"><img src="assets/portraits/pose-dissolved.svg" alt=""></div>
+    <div class="snapshot size-56 sm-gone d3"><img src="assets/portraits/pose-dissolved.svg" alt=""></div>
+    <div class="sm-gone-text"><p class="t-label-m">3 forgotten</p><p class="t-mono-s c-tertiary">0 bytes written</p></div>
+  </div>
+</section>
+
+<section class="works d-only" aria-label="Works with">
+  <p class="t-caps c-tertiary">Works with</p>
+  <ul class="works-list t-label-m c-secondary">
+    <li>Any RTSP camera</li><li>Reolink</li><li>TP-Link Tapo</li><li>UniFi via RTSP</li><li>go2rtc</li><li>Frigate</li><li>Home Assistant</li><li>USB webcam</li>
+  </ul>
+</section>
+
+<section class="privacy" id="privacy">
+  <div class="privacy-head">
+    <div class="privacy-title">
+      <p class="t-caps c-ink-2">The privacy rule</p>
+      <h2 class="t-h1 c-ink d-only">Most face recognition keeps a little of everyone. Sightry keeps only the people you asked for.</h2>
+      <h2 class="t-h2 c-ink m-only">Sightry keeps only the people you asked for.</h2>
+    </div>
+    <div class="privacy-side">
+      <p class="t-body-l c-ink-2 d-only">A frame lives in memory just long enough to find a face and compare it. If the face is not in your library, it is dropped on the spot. No crop, no embedding, no log line.</p>
+      <p class="t-body-m c-ink-2 m-only">Frames live in memory just long enough to compare a face. Unknown faces are dropped: no crop, no embedding, no log line.</p>
+      <a class="t-label-m c-ink d-only" href="https://github.com/tanzir71/sightry#privacy">Read the privacy design →</a>
+    </div>
+  </div>
+
+  <div class="ledger d-only" role="table" aria-label="What gets written to disk">
+    <div class="ledger-row ledger-headrow" role="row">
+      <span class="t-caps c-ink-2" role="columnheader">What gets written to disk</span>
+      <span class="t-caps c-ink ledger-us" role="columnheader">Sightry</span>
+      <span class="t-caps c-ink-2" role="columnheader">Typical NVR face recognition</span>
+      <span class="t-caps c-ink-2" role="columnheader">Cloud doorbell plans</span>
+    </div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Raw video</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Recorded, by design</span><span role="cell">Uploaded, per plan</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Frames with passers-by</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Recorded</span><span role="cell">Uploaded</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Unknown face crops</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Kept for training (Frigate: last 200 attempts)</span><span role="cell">"Unfamiliar faces" library (Ring: removed after 30 days)</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Unknown face embeddings</span><span class="ledger-us ledger-never" role="cell"><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</span><span role="cell">Depends on the tool</span><span role="cell">Processed in the cloud</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Your reference photos</span><span class="ledger-us t-label-m c-ink" role="cell">In a folder you choose</span><span role="cell">Local</span><span role="cell">Cloud</span></div>
+    <div class="ledger-row" role="row"><span class="t-label-m c-ink" role="rowheader">Confirmed-match thumbnail</span><span class="ledger-us t-label-m c-ink" role="cell">Optional, per person</span><span role="cell">Kept with recordings</span><span role="cell">Cloud</span></div>
+  </div>
+  <p class="privacy-source t-body-s c-ink-2 d-only">Based on public documentation checked in November 2026: Frigate face recognition docs (save_attempts defaults to 200 recent attempts, including unknown faces); Ring support pages and statements on Familiar Faces (unidentified faces are removed after 30 days). Your setup may differ.</p>
+
+  <ul class="never-list m-only" aria-label="Never written to disk">
+    <li><span>Raw video</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Passer-by frames</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Unknown face crops</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Unknown embeddings</span><b><svg class="icon icon-16" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Never</b></li>
+    <li><span>Reference photos</span><b>Your folder</b></li>
+    <li><span>Match thumbnail</span><b>Optional</b></li>
+  </ul>
+  <a class="t-label-m c-ink m-only" href="#compare">Compare with NVRs and cloud doorbells →</a>
+</section>
+
+<section class="try" id="how">
+  <div class="try-copy">
+    <div class="try-head">
+      <p class="t-caps c-known"><span class="d-only">Sightry Web · runs on GitHub Pages</span><span class="m-only">Sightry Web</span></p>
+      <h2 class="t-h1 d-only">Try it on your own face before you install anything.</h2>
+      <h2 class="t-h2 m-only">Try it on your own face first.</h2>
+      <p class="t-body-l c-secondary d-only">Open the page, enroll yourself with five webcam shots, and watch it recognize you. Detection and matching run in the tab with WebAssembly.</p>
+      <p class="t-body-m c-secondary m-only">Enroll yourself with five shots from your phone or laptop camera. It all runs in the tab.</p>
+    </div>
+    <ol class="steps d-only">
+      <li><span class="t-mono-m c-known">01</span><div><h3 class="t-h4">Load the models</h3><p class="t-body-m c-secondary">YuNet and SFace, about 11 MB, under MIT and Apache-2.0 licenses. Cached for offline use.</p></div></li>
+      <li><span class="t-mono-m c-known">02</span><div><h3 class="t-h4">Enroll yourself</h3><p class="t-body-m c-secondary">Five guided shots. Photos stay in this browser and nowhere else.</p></div></li>
+      <li><span class="t-mono-m c-known">03</span><div><h3 class="t-h4">Watch</h3><p class="t-body-m c-secondary">You get a name tag. Anyone else in frame is dropped.</p></div></li>
+    </ol>
+    <div class="try-cta">
+      <a class="btn btn-primary" href="app/">Open Sightry Web<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a>
+      <span class="pill"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield"></use></svg>0 requests since models loaded</span>
+    </div>
+    <p class="t-body-s c-tertiary d-only">A browser tab cannot open RTSP cameras or keep watching after you close it. For always-on cameras, install the local app.</p>
+  </div>
+  <div class="browser d-only" aria-hidden="true">
+    <div class="browser-chrome"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url t-mono-s c-secondary">tanzir71.github.io/sightry/app</span></div>
+    <div class="browser-app">
+      <div class="browser-cam">
+        <img class="bc-you" src="assets/portraits/pose-fine.svg" alt="">
+        <img class="bc-other" src="assets/portraits/pose-fine-dissolved.svg" alt="">
+        <p class="t-caps c-tertiary bc-label">Webcam · sampling 4 per second</p>
+        <div class="detection bc-det-you"><span class="detection-tag">You · 0.91</span><span class="detection-box"></span></div>
+        <div class="detection detection-unknown bc-det-other"><span class="detection-tag">Unknown</span><span class="detection-box"></span></div>
+      </div>
+      <div class="browser-side">
+        <p class="t-caps c-tertiary">Seen this session</p>
+        <div class="event-row"><span class="avatar">Y</span><span class="event-body"><span class="event-name">You</span><span class="event-meta">Webcam · 0.91</span></span><span class="event-time">now</span></div>
+        <div class="event-row"><span class="avatar">Y</span><span class="event-body"><span class="event-name">You</span><span class="event-meta">Webcam · 0.88</span></span><span class="event-time">2m</span></div>
+        <div class="event-row"><span class="avatar">Y</span><span class="event-body"><span class="event-name">You</span><span class="event-meta">Webcam · 0.86</span></span><span class="event-time">6m</span></div>
+        <p class="t-mono-s c-tertiary">Unknown faces dropped: 4</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ways" id="integrations">
+  <div class="section-head">
+    <p class="t-caps c-known">Fits your setup</p>
+    <h2 class="t-h1 d-only">Run it on its own, or as the face layer for what you already use.</h2>
+  </div>
+  <div class="ways-cards">
+    <article class="card way">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#terminal"></use></svg>
+      <div class="way-text"><h3 class="t-h3">Standalone</h3><p class="t-body-m c-secondary d-only">Any Windows, macOS or Linux machine. Point it at RTSP cameras, a webcam or a video file.</p><p class="t-body-s c-secondary m-only">Windows, macOS or Linux. RTSP, webcam or video file.</p></div>
+      <pre class="code d-only">uvx sightry
+# or
+docker compose up -d</pre>
+      <p class="way-chips d-only"><span class="chip">No GPU needed</span><span class="chip">Windows installer</span></p>
+    </article>
+    <article class="card way">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#viewfinder"></use></svg>
+      <div class="way-text"><h3 class="t-h3">Beside Frigate</h3><p class="t-body-m c-secondary d-only">Listens to frigate/events, recognizes the person in memory and writes the name back as a sub_label. It covers what Double Take did, without a GPU.</p><p class="t-body-s c-secondary m-only">Writes the name back as a sub_label. No GPU.</p></div>
+      <pre class="code d-only">frigate:
+  url: http://frigate.local:5000
+  write_sub_label: true</pre>
+      <p class="way-chips d-only"><span class="chip chip-warn">Turn off Frigate face_recognition</span></p>
+    </article>
+    <article class="card way">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#home"></use></svg>
+      <div class="way-text"><h3 class="t-h3">With Home Assistant</h3><p class="t-body-m c-secondary d-only">MQTT discovery creates a sensor for each person and camera, so automations work without a custom integration.</p><p class="t-body-s c-secondary m-only">MQTT discovery: a sensor for each person.</p></div>
+      <pre class="code d-only">binary_sensor.ada_seen: on
+sensor.ada_last_camera: front_door</pre>
+      <p class="way-chips d-only"><span class="chip">MQTT discovery</span><span class="chip">Node-RED ready</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="alerts d-only">
+  <div class="alerts-copy">
+    <div class="alerts-head">
+      <p class="t-caps c-known">Alerts</p>
+      <h2 class="t-h1">Alerts on your phone, with nothing new to sign up for.</h2>
+      <p class="t-body-l c-secondary">Sightry sends through Apprise, so ntfy, Gotify, Pushover, Telegram, Discord, email and plain webhooks all work. Alerts are text-only by default. You choose, per destination, whether a thumbnail goes with them.</p>
+    </div>
+    <ul class="targets">
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#bell"></use></svg><span>ntfy, self-hosted</span><span class="chip chip-known">Stays on your network</span></li>
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#home"></use></svg><span>Home Assistant</span><span class="chip chip-known">Stays on your network</span></li>
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#plug"></use></svg><span>MQTT and webhooks</span><span class="chip chip-known">Stays on your network</span></li>
+      <li><svg class="icon icon-20" aria-hidden="true"><use href="assets/icons.svg#send"></use></svg><span>Telegram, Pushover, Discord</span><span class="chip chip-warn">Leaves your machine</span></li>
+    </ul>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="phone-screen">
+      <p class="t-label-m c-secondary phone-date">Friday 27 November</p>
+      <p class="t-display-l phone-time">08:24</p>
+      <div class="notif n1"><p class="notif-top t-mono-s c-tertiary"><span>SIGHTRY · NTFY</span><span>now</span></p><p class="t-label-m">Ada is at the front door</p><p class="t-body-s c-secondary">Front door · score 0.86</p></div>
+      <div class="notif n2"><p class="notif-top t-mono-s c-tertiary"><span>SIGHTRY · NTFY</span><span>14m ago</span></p><p class="t-label-m">Sam arrived</p><p class="t-body-s c-secondary">Driveway · score 0.81</p></div>
+      <p class="t-caps c-tertiary phone-caption">Text-only by default</p>
+    </div>
+  </div>
+</section>
+
+<section class="accuracy d-only">
+  <div class="section-head accuracy-head">
+    <p class="t-caps c-known">Accuracy</p>
+    <h2 class="t-h1">Built to be right on an ordinary CPU.</h2>
+    <p class="t-body-l c-secondary">One good-looking frame is not enough evidence. Sightry checks every face for quality, weighs several samples, and only then sends an alert.</p>
+  </div>
+  <div class="accuracy-row">
+    <div class="card vote">
+      <p class="vote-top"><span class="t-caps c-tertiary">Front door · last 6 samples</span><span class="t-mono-s c-known">threshold 0.62</span></p>
+      <div class="bars" aria-label="Six samples: two skipped by the quality gate, three above the threshold">
+        <span class="bars-threshold"></span>
+        <span class="bar b1"></span><span class="bar-label l1 c-tertiary">Too small</span>
+        <span class="bar bar-good b2"></span><span class="bar-label l2">0.81</span>
+        <span class="bar b3"></span><span class="bar-label l3 c-tertiary">Blurry</span>
+        <span class="bar bar-good b4"></span><span class="bar-label l4">0.86</span>
+        <span class="bar b5"></span><span class="bar-label l5 c-tertiary">0.55</span>
+        <span class="bar bar-good b6"></span><span class="bar-label l6">0.88</span>
+      </div>
+      <p class="vote-result"><span class="chip chip-known">Confirmed: Ada</span><span class="t-body-s c-secondary">3 good samples agree · 2 skipped by the quality gate</span></p>
+    </div>
+    <div class="features">
+      <div class="feature"><svg class="icon icon-22 c-known" aria-hidden="true"><use href="assets/icons.svg#viewfinder"></use></svg><div><h3 class="t-h4">Quality gate</h3><p class="t-body-m c-secondary">Faces that are too small, blurred or turned away are skipped before they can cause a false match.</p></div></div>
+      <div class="feature"><svg class="icon icon-22 c-known" aria-hidden="true"><use href="assets/icons.svg#refresh"></use></svg><div><h3 class="t-h4">Multi-frame vote</h3><p class="t-body-m c-secondary">A single lucky frame never sends an alert. Several good samples have to agree first.</p></div></div>
+      <div class="feature"><svg class="icon icon-22 c-known" aria-hidden="true"><use href="assets/icons.svg#sliders"></use></svg><div><h3 class="t-h4">Per-camera tuning</h3><p class="t-body-m c-secondary">Each camera gets its own threshold and minimum face size, because a doorbell and a driveway see faces differently.</p></div></div>
+      <div class="feature"><svg class="icon icon-22 c-known" aria-hidden="true"><use href="assets/icons.svg#users"></use></svg><div><h3 class="t-h4">Learns from confirmed matches</h3><p class="t-body-m c-secondary">Add a confirmed match to someone's library with one click. Near-misses are never written to disk.</p></div></div>
+      <p class="t-body-s c-tertiary">Default models: YuNet and SFace, which allow commercial use. InsightFace buffalo_l is an optional download for personal, non-commercial use.</p>
+    </div>
+  </div>
+</section>
+
+<section class="compare" id="compare">
+  <div class="section-head">
+    <p class="t-caps c-known d-only">Compare</p>
+    <h2 class="t-h1 d-only">Keep your cameras. Drop the face-recognition subscription.</h2>
+    <h2 class="t-h2 m-only">Keep your cameras. Drop the subscription.</h2>
+  </div>
+  <div class="prices">
+    <div class="price price-us"><p class="price-amount">$0</p><p class="price-name">Sightry</p><p class="t-body-s c-secondary d-only">Every feature, on cameras you already own.</p></div>
+    <div class="price"><p class="price-amount">$10/mo</p><p class="price-name"><span class="d-only">Google Home Premium Standard</span><span class="m-only">Google</span></p><p class="t-body-s c-secondary d-only">Required for Familiar Faces alerts.</p></div>
+    <div class="price"><p class="price-amount">$19.99/mo</p><p class="price-name">Ring Pro</p><p class="t-body-s c-secondary d-only">Required for Familiar Faces, which is not offered in Illinois, Texas, Portland (OR) or Quebec.</p></div>
+  </div>
+  <p class="t-body-s c-tertiary"><span class="d-only">Prices from the Google and Ring sites, checked November 2026. Plans change, so check current pricing.</span><span class="m-only">Familiar-face plans, checked November 2026.</span></p>
+  <div class="switching d-only">
+    <div class="switch"><h3 class="t-h3">Coming from Double Take?</h3><p class="t-body-m c-secondary">Double Take is no longer maintained. Sightry reads Frigate events and writes sub_labels the same way, and it does not need a separate CompreFace or CodeProject.AI server.</p><a class="t-label-m c-known" href="https://github.com/tanzir71/sightry#frigate">Migration guide →</a></div>
+    <div class="switch"><h3 class="t-h3">Coming from Blue Iris?</h3><p class="t-body-m c-secondary">Sightry uses the same folder-per-person layout as Blue Iris 6, so you can point it at your existing faces folder and keep your RTSP restreams.</p><a class="t-label-m c-known" href="https://github.com/tanzir71/sightry#blue-iris">Blue Iris setup →</a></div>
+  </div>
+</section>
+
+<section class="scope d-only">
+  <div class="section-head">
+    <p class="t-caps c-known">Honest scope</p>
+    <h2 class="t-h1">A face alert, not a surveillance system.</h2>
+  </div>
+  <div class="scope-row">
+    <div class="scope-col">
+      <p class="t-caps c-tertiary">What it is</p>
+      <ul>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Alerts for people you enrolled</li>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Local and free, with the source on GitHub</li>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>RTSP, webcam and video file input</li>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>A recognition layer for Frigate and Home Assistant</li>
+      </ul>
+    </div>
+    <div class="scope-col">
+      <p class="t-caps c-tertiary">What it is not</p>
+      <ul>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>A 24/7 recorder or NVR</li>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>A cloud service or account</li>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>Access control. It has no liveness check, so never use it to unlock a door.</li>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>A way to identify strangers</li>
+      </ul>
+    </div>
+    <div class="responsible">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#shield"></use></svg>
+      <h3 class="t-h4">Use it responsibly</h3>
+      <p class="t-body-m c-secondary">Enroll only people who have agreed. Point cameras at your own property. Face scans are regulated in places like Illinois (BIPA) and the EU (GDPR), even at home.</p>
+      <a class="t-label-m c-known" href="https://github.com/tanzir71/sightry#responsible-use">Responsible use guide →</a>
+    </div>
+  </div>
+</section>
+
+<section class="faq d-only">
+  <div class="faq-head">
+    <p class="t-caps c-known">FAQ</p>
+    <h2 class="t-h1">Before you add a camera.</h2>
+  </div>
+  <div class="faq-list">
+    <details open><summary><span class="t-h4">Do I need a GPU?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></summary><p class="t-body-m c-secondary">No. The default models run on an ordinary CPU. If you have an Intel, AMD or NVIDIA GPU, Sightry can use it through OpenVINO, DirectML or CUDA.</p></details>
+    <details><summary><span class="t-h4">Can it run on a Raspberry Pi or a NAS?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">Yes, on a Raspberry Pi 5 or a NAS with an x86 or ARM64 CPU, using Docker. Sample fewer frames per second on smaller machines.</p></details>
+    <details><summary><span class="t-h4">What if my internet goes down?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">Recognition keeps working. Only alerts that go through outside services, like Telegram or Pushover, wait until the connection is back. Local ntfy, MQTT and Home Assistant keep working.</p></details>
+    <details><summary><span class="t-h4">Does the browser version upload anything?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">No. After the two models load from this site, the page makes no network requests, and it shows the count so you can check.</p></details>
+    <details><summary><span class="t-h4">Is it free?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">Yes. Sightry is open source and has no paid tier. The default models allow commercial use.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="final-box">
+    <h2 class="final-title">Start with your webcam.<br class="d-only"> Add cameras when you are ready.</h2>
+    <div class="final-ctas">
+      <a class="btn btn-primary" href="app/">Try it in your browser<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a>
+      <a class="btn btn-secondary d-only" href="https://github.com/tanzir71/sightry#install">Install on your PC<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg></a>
+      <code class="command d-only">docker compose up -d</code>
+      <code class="command m-only">uvx sightry</code>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <img src="assets/logo.svg" width="108" height="32" alt="Sightry">
+    <p class="t-body-s c-tertiary d-only">Local face alerts. Unknown faces are never kept.</p>
+    <p class="t-body-s c-tertiary m-only">Privacy design · Model licenses · GitHub · Docs</p>
+    <p class="t-body-s c-tertiary"><a href="https://tanziro.com">A tanziro.com project</a></p>
+  </div>
+  <nav class="footer-col d-only" aria-label="Product"><p class="t-caps c-tertiary">Product</p><a href="app/">Try in browser</a><a href="https://github.com/tanzir71/sightry#install">Install</a><a href="#integrations">Integrations</a><a href="https://github.com/tanzir71/sightry/releases">Changelog</a></nav>
+  <nav class="footer-col d-only" aria-label="Trust"><p class="t-caps c-tertiary">Trust</p><a href="https://github.com/tanzir71/sightry#privacy">Privacy design</a><a href="https://github.com/tanzir71/sightry#models">Model licenses</a><a href="https://github.com/tanzir71/sightry#benchmarks">Benchmarks</a><a href="https://github.com/tanzir71/sightry#responsible-use">Responsible use</a></nav>
+  <nav class="footer-col d-only" aria-label="Project"><p class="t-caps c-tertiary">Project</p><a href="https://github.com/tanzir71/sightry">GitHub</a><a href="https://github.com/tanzir71/sightry#readme">Docs</a><a href="llms.txt">llms.txt</a><a href="https://github.com/tanzir71/sightry/issues">Contact</a></nav>
+</footer>
+</body>
+</html>

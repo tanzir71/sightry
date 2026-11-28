@@ -1,0 +1,30 @@
+{
+  "source": "Figma file Sightry (4jLlu8apla7lngXvNwzWav); fonts from @fontsource 5.3.0 (OFL-1.1)",
+  "files": {
+    "site/apple-touch-icon.png": "78200fc8397a98ca59d8bd863478aabbfaa77f47cb4fe4dfb38407256bfbb851",
+    "site/assets/fonts/OFL-geist-mono.txt": "cc815ed4fc045f0e991abb10395b7932bd028c6a067deb13316d6002105074e6",
+    "site/assets/fonts/OFL-host-grotesk.txt": "552a7a934f1051e2375c395a77958cc25cc02bba1a66a0186c1e6f019f979d4e",
+    "site/assets/fonts/geist-mono-400.woff2": "3f98383b122fe015a48536cd4a1cda855a201718923ffe74931a01597107b9b5",
+    "site/assets/fonts/geist-mono-500.woff2": "72971bd4908d3984fa1b1426bb363730e4957e16a0f58bfbca76993095715488",
+    "site/assets/fonts/host-grotesk-400.woff2": "66c5700221ce1f6155614a3f869f89c29d48e0a5cf7b8ec1d94f382fae7deef6",
+    "site/assets/fonts/host-grotesk-500.woff2": "b7cfe5468f906d3a94c035bfc7d290568b8406d740491eb20697e8d2141aba4f",
+    "site/assets/fonts/host-grotesk-600.woff2": "91897e9f297d83ea11c844c9db6e4b535b7d85cb8aff7a12c3e75acd07e087e8",
+    "site/assets/icons.svg": "2aaa29ef4e9e58754826db7b0195b64a2753d773f0db94be5a7ab20235acb159",
+    "site/assets/logo-mark.svg": "855802bc2a373d365f21f8dc30963e0c7f6196ef6a4492eac4904fa9fb96ecee",
+    "site/assets/logo.svg": "fcc75537a7609bbde7cdee37b65177bdc4758eb10c69d0decae599e8375408fa",
+    "site/assets/portraits/pose-1.svg": "32f6e101008d857b7c20898767cb853e87963e74fc6d8478524ac4099cecac5f",
+    "site/assets/portraits/pose-2.svg": "f1c0f7242ba085e39cef1fb6512e3fd11e5e62e33ad814342d3c1638a98df02e",
+    "site/assets/portraits/pose-3.svg": "b9e4be49e8c7afaca2b56158bbd541ba1e5428176ef33268d8c9a042912ebdf1",
+    "site/assets/portraits/pose-dissolved.svg": "4fb4fabfc3d6435090aa710bf6b05f08754a9c356b6cbd8758e4b80fe4eb21b1",
+    "site/assets/portraits/pose-fine-dissolved.svg": "ba9b5d7fa3faf82e3c8751d613f9711e3793836b5dbb8201ca7c2c8d7f6b9845",
+    "site/assets/portraits/pose-fine.svg": "9a011d44c49cc18f5975c87b4d364c2ab105118134f8097c5abd71e6f4134604",
+    "site/favicon.ico": "9bbf49f66e6c0a8e557993dde89f8eb8eafd7be01450cd8598784c1127e11a50",
+    "site/favicon.svg": "855802bc2a373d365f21f8dc30963e0c7f6196ef6a4492eac4904fa9fb96ecee",
+    "site/icon-192.png": "0b26c1635886fbd48b020e262d1edf84e11ce2f78e0933c4a679212b66de89f0",
+    "site/icon-512.png": "df7bbd945ccd61771e42e65d7dc253c1461c26b2cf0e447ce08f62b7a9b21dc1",
+    "site/icon-maskable-512.png": "7262a9a14f6c7d64f00e79983a0942bd3d55e10d15f46873ea68af1a9975984b",
+    "site/og.png": "ea0953ce2c02e5c34a6654b980361add7b69f9f6747c569a1333c7f5f2713727",
+    "site/site.webmanifest": "f7b6c7c3ba6a5d310f9d52f2aaabdef8b51aefebb472cd8001d0d58d0f27d749"
+  },
+  "note": "SHA-256 of canonical content: PNG critical chunks only; SVG and text with CRLF and <metadata> removed."
+}

@@ -1,7 +1,7 @@
 // Sightry Web contracts. Every shared name of the in-browser app lives here.
 // Cards import from this file and never redefine these names. Do not edit in a card.
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 export const ORT_VERSION = '1.31.1';
 
 // Paths are relative to site/app/ (the page URL). Files are fetched by scripts/fetch_web_assets.py.
@@ -75,7 +75,7 @@ export class SightryError extends Error {
  * @typedef {{box: Box, landmarks: number[][], score: number}} Detection  landmarks: 5 [x, y] pairs
  * @typedef {{id:string, name:string, embeddings:number[][], createdAt:string}} Person
  * @typedef {{personId:string, name:string, score:number}} Match
- * @typedef {{at:string, personId:string, name:string, score:number}} Sighting
+ * @typedef {{at:string, personId:string, name:string, score:number, camera?:string}} Sighting  camera defaults to 'Webcam'
  * @typedef {{format:string, exportedAt:string, people:{id:string, name:string}[],
  *            sightings:Sighting[], dropped:number}} Report
  * @typedef {{data: Float32Array, dims: number[]}} TensorLike
@@ -111,5 +111,10 @@ export class SightryError extends Error {
 //               frame: {rgba: Uint8ClampedArray (640x640 letterboxed), scale: number}
 //               cropAligned(transform: number[6]) -> Promise<Uint8ClampedArray> (112x112 RGBA)
 //               Face: {detection: Detection, embedding: number[]}  (detection in source coords)
+// quality.js    qualityChecks({faces, frameHeight, luma, shots}) -> {tone:'known'|'warn', text}[]
+//               nextPrompt(shots) -> string, isGoodShot(checks) -> boolean, meanLuma(rgba, width, box) -> number
 // views/*.js    render functions returning HTML strings (see each view card)
-// app.js        composition root (seam S005)
+//               shell.js: escapeHtml, icon, snapshot, initial, renderTopbar, renderFirstRun
+//               people.js: renderPeople; watch.js: shortTime, renderWatch, renderCounters, renderAlert,
+//               renderSheet, renderPauseButton; report.js: reportTitle, renderReport
+// app.js        composition root (seam S005, restyled by v0.3 seam S102)

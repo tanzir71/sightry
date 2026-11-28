@@ -1,0 +1,149 @@
+/* Sightry UI kit: components (Figma page "Foundations"). Requires tokens.css. */
+
+/* Button: Primary = the one main action per view; Secondary = tonal; Ghost = tertiary links */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 20px; border: 0; border-radius: var(--radius-m);
+  font: 500 14px/1.3 var(--font-sans); white-space: nowrap; cursor: pointer;
+  background: var(--bg-overlay); color: var(--text-primary);
+}
+.btn .icon { width: 18px; height: 18px; }
+.btn-s { padding: 8px 12px; border-radius: var(--radius-s); font: 500 12px/1.3 var(--font-sans); letter-spacing: 0.002em; }
+.btn-s .icon { width: 16px; height: 16px; }
+.btn-primary { background: var(--known); color: var(--on-known); }
+.btn-primary:hover { background: #a3f4d4; }
+.btn-secondary { background: var(--bg-overlay); color: var(--text-primary); }
+.btn-secondary:hover { background: #2d373d; }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { color: var(--text-primary); }
+.btn-block { width: 100%; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+
+/* Chip: status label with a dot */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-radius: var(--radius-full); white-space: nowrap;
+  font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+  background: var(--bg-overlay); color: var(--text-secondary);
+}
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.chip-known { background: var(--known-bg); color: var(--known); }
+.chip-warn { background: var(--warn-bg); color: var(--warn); }
+.chip-danger { background: var(--danger-bg); color: var(--danger); }
+.chip-ghost { background: transparent; color: var(--text-tertiary); }
+
+/* Network pill: proves the page is quiet */
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-radius: var(--radius-full); background: var(--known-bg); color: var(--known);
+  font: 500 12px/1.3 var(--font-sans); letter-spacing: 0.002em; white-space: nowrap;
+}
+.pill .icon { width: 16px; height: 16px; }
+
+/* Toggle: <input type="checkbox" class="toggle"> */
+.toggle {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; margin: 0;
+  width: 36px; height: 20px; border-radius: var(--radius-full); background: var(--bg-overlay); cursor: pointer;
+}
+.toggle::before {
+  content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--text-tertiary); transition: transform 120ms ease;
+}
+.toggle:checked { background: var(--known); }
+.toggle:checked::before { background: var(--on-known); transform: translateX(16px); }
+
+/* Field: label, input, hint */
+.field { display: grid; gap: 8px; }
+.field-label { font: 500 12px/1.3 var(--font-sans); letter-spacing: 0.002em; color: var(--text-secondary); }
+.input {
+  width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius-s);
+  background: var(--bg-raised); color: var(--text-primary); font: 400 13px/1.5 var(--font-mono);
+}
+.input::placeholder { color: var(--text-tertiary); }
+textarea.input { resize: vertical; min-height: 64px; }
+.field-hint { font: 400 13px/1.5 var(--font-sans); color: var(--text-tertiary); }
+
+/* Nav item (dashboard sidebar) */
+.nav-item {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-s);
+  font: 500 14px/1.3 var(--font-sans); color: var(--text-secondary);
+}
+.nav-item .icon { width: 18px; height: 18px; }
+.nav-item:hover { color: var(--text-primary); }
+.nav-item.is-active { background: var(--bg-raised); color: var(--text-primary); }
+
+/* Stat */
+.stat { display: grid; gap: 6px; }
+.stat-value { font: 600 28px/1.2 var(--font-sans); letter-spacing: -0.012em; color: var(--text-primary); }
+.stat-label { font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-tertiary); }
+
+/* Avatar: initial in a circle */
+.avatar {
+  display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px;
+  border-radius: var(--radius-full); background: var(--bg-overlay); color: var(--text-primary);
+  font: 500 14px/1.3 var(--font-sans);
+}
+.avatar-known { background: var(--known-bg); color: var(--known); }
+
+/* Event row: avatar or snapshot, name, meta, time */
+.event-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-m); }
+.event-row:hover { background: var(--bg-raised); }
+.event-body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.event-name { font: 500 14px/1.3 var(--font-sans); color: var(--text-primary); }
+.event-meta { font: 400 13px/1.5 var(--font-sans); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-time { font: 400 12px/1.45 var(--font-mono); color: var(--text-tertiary); white-space: nowrap; }
+
+/* Snapshot: a person, as a flat tile with a pixel-mosaic portrait standing on the bottom edge */
+.snapshot { position: relative; flex: none; overflow: hidden; border-radius: var(--radius-l); background: var(--bg-raised); width: 120px; height: 120px; }
+.snapshot > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.snapshot-alt { background: var(--bg-surface); }
+.size-36 { width: 36px; height: 36px; }
+.size-40 { width: 40px; height: 40px; }
+.size-44 { width: 44px; height: 44px; }
+.size-48 { width: 48px; height: 48px; }
+.size-56 { width: 56px; height: 56px; }
+.size-60 { width: 60px; height: 60px; }
+.size-64 { width: 64px; height: 64px; }
+.size-72 { width: 72px; height: 72px; }
+.size-88 { width: 88px; height: 88px; }
+.size-104 { width: 104px; height: 104px; }
+.size-112 { width: 112px; height: 112px; }
+
+/* Detection overlay: a box around the head and a tag above it. Box top sits 30px below the element top */
+.detection { position: absolute; }
+.detection-box { position: absolute; left: 0; right: 0; top: 30px; bottom: 0; border: 1.5px solid var(--known); border-radius: 8px; }
+.detection-tag {
+  position: absolute; left: 0; top: 0; padding: 4px 8px; border-radius: var(--radius-s);
+  background: var(--known); color: var(--on-known); white-space: nowrap;
+  font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+}
+.detection-unknown .detection-box { border-color: var(--text-tertiary); }
+.detection-unknown .detection-tag { background: var(--bg-overlay); color: var(--text-secondary); }
+
+/* Alert card */
+.alert-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--radius-l); background: var(--bg-raised); }
+.alert-card .snapshot { width: 48px; height: 48px; }
+.alert-body { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.alert-title { font: 500 14px/1.3 var(--font-sans); color: var(--text-primary); }
+.alert-meta { font: 400 12px/1.45 var(--font-mono); color: var(--text-tertiary); }
+.alert-card .icon { width: 18px; height: 18px; color: var(--text-secondary); }
+
+/* Command: copyable one-liner */
+.command {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-s);
+  background: var(--bg-raised); color: var(--text-primary); font: 400 13px/1.5 var(--font-mono); white-space: nowrap;
+}
+.command::before { content: "$"; color: var(--text-tertiary); }
+
+/* Code block */
+.code { padding: 16px; border-radius: var(--radius-m); background: var(--bg-raised); color: var(--text-primary); font: 400 12px/1.45 var(--font-mono); white-space: pre; overflow-x: auto; }
+
+/* Surfaces */
+.card { background: var(--bg-surface); border-radius: var(--radius-xl); padding: 32px; }
+.divider { height: 1px; border: 0; margin: 0; background: var(--line-subtle); }
+
+/* Browser-style progress bar (no inline widths: CSP forbids style attributes) */
+progress.bar { appearance: none; -webkit-appearance: none; width: 100%; height: 4px; border: 0; border-radius: var(--radius-full); background: var(--bg-overlay); overflow: hidden; }
+progress.bar::-webkit-progress-bar { background: var(--bg-overlay); }
+progress.bar::-webkit-progress-value { background: var(--known); }
+progress.bar::-moz-progress-bar { background: var(--known); }
