@@ -133,3 +133,35 @@ def test_compare_card_sections():
         ],
         [".accuracy", ".vote", ".compare", ".prices"],
     )
+
+
+def test_faq_card_sections():
+    _has_section("scope", [], [])
+    _has_section(
+        "faq",
+        ["A face alert, not a surveillance system.", "Before you add a camera."],
+        [".scope", ".scope-row", ".faq", ".faq-list"],
+    )
+
+
+def test_sections_follow_the_figma_order():
+    names = re.findall(r'<section class="([a-z-]+)', HTML)
+    assert names == [
+        "hero",
+        "works",
+        "privacy",
+        "try",
+        "ways",
+        "alerts",
+        "accuracy",
+        "compare",
+        "scope",
+        "faq",
+        "final",
+    ]
+    assert {"privacy", "how", "integrations", "compare"} <= set(_parsed().ids)
+
+
+def test_no_slot_markers_are_left():
+    assert "slot:" not in HTML
+    assert "slot:" not in CSS

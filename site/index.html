@@ -292,7 +292,52 @@ sensor.ada_last_camera: front_door</pre>
   </div>
 </section>
 
-<!-- slot:faq -->
+<section class="scope d-only">
+  <div class="section-head">
+    <p class="t-caps c-known">Honest scope</p>
+    <h2 class="t-h1">A face alert, not a surveillance system.</h2>
+  </div>
+  <div class="scope-row">
+    <div class="scope-col">
+      <p class="t-caps c-tertiary">What it is</p>
+      <ul>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Alerts for people you enrolled</li>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>Local and free, with the source on GitHub</li>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>RTSP, webcam and video file input</li>
+        <li><svg class="icon icon-20 c-known" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>A recognition layer for Frigate and Home Assistant</li>
+      </ul>
+    </div>
+    <div class="scope-col">
+      <p class="t-caps c-tertiary">What it is not</p>
+      <ul>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>A 24/7 recorder or NVR</li>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>A cloud service or account</li>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>Access control. It has no liveness check, so never use it to unlock a door.</li>
+        <li><svg class="icon icon-20 c-tertiary" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>A way to identify strangers</li>
+      </ul>
+    </div>
+    <div class="responsible">
+      <svg class="icon c-known" aria-hidden="true"><use href="assets/icons.svg#shield"></use></svg>
+      <h3 class="t-h4">Use it responsibly</h3>
+      <p class="t-body-m c-secondary">Enroll only people who have agreed. Point cameras at your own property. Face scans are regulated in places like Illinois (BIPA) and the EU (GDPR), even at home.</p>
+      <a class="t-label-m c-known" href="https://github.com/tanzir71/sightry#responsible-use">Responsible use guide →</a>
+    </div>
+  </div>
+</section>
+
+<section class="faq d-only">
+  <div class="faq-head">
+    <p class="t-caps c-known">FAQ</p>
+    <h2 class="t-h1">Before you add a camera.</h2>
+  </div>
+  <div class="faq-list">
+    <details open><summary><span class="t-h4">Do I need a GPU?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg></summary><p class="t-body-m c-secondary">No. The default models run on an ordinary CPU. If you have an Intel, AMD or NVIDIA GPU, Sightry can use it through OpenVINO, DirectML or CUDA.</p></details>
+    <details><summary><span class="t-h4">Can it run on a Raspberry Pi or a NAS?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">Yes, on a Raspberry Pi 5 or a NAS with an x86 or ARM64 CPU, using Docker. Sample fewer frames per second on smaller machines.</p></details>
+    <details><summary><span class="t-h4">What if my internet goes down?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">Recognition keeps working. Only alerts that go through outside services, like Telegram or Pushover, wait until the connection is back. Local ntfy, MQTT and Home Assistant keep working.</p></details>
+    <details><summary><span class="t-h4">Does the browser version upload anything?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">No. After the two models load from this site, the page makes no network requests, and it shows the count so you can check.</p></details>
+    <details><summary><span class="t-h4">Is it free?</span><svg class="icon icon-18" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></summary><p class="t-body-m c-secondary">Yes. Sightry is open source and has no paid tier. The default models allow commercial use.</p></details>
+  </div>
+</section>
 
 <section class="final">
   <div class="final-box">

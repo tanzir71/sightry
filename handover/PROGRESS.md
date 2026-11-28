@@ -329,3 +329,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T115` -> GATE PASS
 - Deviations: none
 - Learnings: The accuracy sample vote uses absolutely positioned bars on a shared threshold line; the compare prices stay three-up even on mobile.
+
+### T116: Fill the scope and FAQ sections and add the page script
+- Result: GATE PASS
+- Files changed: site/index.html, site/landing.css, site/main.js, backend/tests/test_landing.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T116` -> GATE PASS
+- Deviations: none
+- Learnings: `main.js` handles the mobile menu and keeps one FAQ answer open; all landing slot markers are now filled.

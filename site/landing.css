@@ -177,7 +177,24 @@
 .switching { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; max-width: 1200px; }
 .switch { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 28px; border-top: 1px solid var(--line-subtle); }
 
-/* slot:faq */
+/* Scope */
+.scope { display: flex; flex-direction: column; gap: 48px; padding: 128px 120px; background: var(--bg-surface); }
+.scope-row { display: grid; grid-template-columns: 338.7fr 338.7fr 394.7fr; gap: 64px; max-width: 1200px; align-items: start; }
+.scope-col { display: flex; flex-direction: column; gap: 16px; }
+.scope-col ul { display: flex; flex-direction: column; gap: 16px; }
+.scope-col li { display: flex; gap: 12px; font: 400 15px/1.55 var(--font-sans); color: var(--text-primary); }
+.scope-col li .icon { margin-top: 1px; }
+.responsible { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 28px; border-radius: var(--radius-xl); background: var(--bg-raised); }
+
+/* FAQ */
+.faq { display: flex; gap: 96px; padding: 128px 120px; }
+.faq-head { display: flex; flex-direction: column; gap: 16px; flex: 0 0 360px; }
+.faq-list { flex: 0 1 744px; border-top: 1px solid var(--line-subtle); }
+.faq-list details { border-bottom: 1px solid var(--line-subtle); padding: 24px 0; }
+.faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary .icon { color: var(--text-tertiary); }
+.faq-list details > p { margin-top: 10px; }
 
 /* Final CTA */
 .final { padding: 96px 120px 128px; }
@@ -202,7 +219,7 @@
   .alerts .phone { display: none; }
   .accuracy-row { flex-direction: column; gap: 48px; }
   .vote { width: 100%; max-width: 600px; }
-  /* slot:faq-1279 */
+  .faq { gap: 48px; }
 }
 
 @media (max-width: 1023px) {
@@ -215,7 +232,9 @@
   .ways-cards { grid-template-columns: 1fr; }
   .prices { grid-template-columns: 1fr; }
   .switching { grid-template-columns: 1fr; }
-  /* slot:faq-1023 */
+  .scope-row { grid-template-columns: 1fr; gap: 40px; }
+  .faq { flex-direction: column; gap: 40px; }
+  .faq-head, .faq-list { flex: none; }
 }
 
 @media (max-width: 767px) {
