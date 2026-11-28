@@ -266,3 +266,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C100` -> GATE PASS
 - Deviations: none
 - Learnings: The v0.3 planner assets (fonts, icons, portraits, logos, icons, manifest) and the updated contracts leave the full suite and all 66 web tests green.
+
+### T101: Write the design tokens stylesheet
+- Result: GATE PASS
+- Files changed: site/assets/ui/tokens.css, backend/tests/test_ui_tokens.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T101` -> GATE PASS
+- Deviations: none
+- Learnings: `tokens.css` is the single source of colour, radius and type; fonts are self-hosted from `../fonts/`.

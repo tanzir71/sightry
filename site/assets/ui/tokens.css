@@ -1,0 +1,101 @@
+/* Sightry UI kit: fonts, tokens, base and type.
+   Mirrors the Figma file "Sightry" (page "Foundations"). Flat colour fills only. */
+
+@font-face { font-family: "Host Grotesk"; src: url("../fonts/host-grotesk-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Host Grotesk"; src: url("../fonts/host-grotesk-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Host Grotesk"; src: url("../fonts/host-grotesk-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  --bg-canvas: #0b0e10;
+  --bg-surface: #12171a;
+  --bg-raised: #1a2125;
+  --bg-overlay: #242c31;
+  --bg-paper: #edefec;
+  --bg-paper-raised: #e1e5e0;
+  --line-subtle: #283135;
+  --line-paper: #cbd1cb;
+  --text-primary: #edf0ee;
+  --text-secondary: #a3adb1;
+  --text-tertiary: #6e797e;
+  --text-ink: #0b0e10;
+  --text-ink-secondary: #4b5559;
+  --known: #86efc5;
+  --known-bg: #163a2e;
+  --on-known: #05231a;
+  --warn: #f0c56e;
+  --warn-bg: #372d16;
+  --danger: #f08a80;
+  --danger-bg: #3a1f1c;
+  --face-silhouette: #414e55;
+  --face-light: #5a686f;
+  --face-shadow: #2b3439;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  --font-sans: "Host Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font: 400 15px/1.55 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, h4, h5, p, ul, ol, dl, dd, figure, blockquote, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+img, svg, video, canvas { display: block; }
+em, i, cite, var, address, dfn { font-style: normal; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--known); outline-offset: 2px; }
+::selection { background: var(--known-bg); color: var(--known); }
+
+/* Type styles (Figma text styles) */
+.t-display-xl { font: 600 76px/1 var(--font-sans); letter-spacing: -0.032em; }
+.t-display-l { font: 600 56px/1.04 var(--font-sans); letter-spacing: -0.026em; }
+.t-h1 { font: 600 40px/1.1 var(--font-sans); letter-spacing: -0.02em; }
+.t-h2 { font: 600 28px/1.2 var(--font-sans); letter-spacing: -0.012em; }
+.t-h3 { font: 600 20px/1.3 var(--font-sans); letter-spacing: -0.006em; }
+.t-h4 { font: 600 16px/1.35 var(--font-sans); letter-spacing: -0.002em; }
+.t-body-l { font: 400 18px/1.55 var(--font-sans); letter-spacing: -0.002em; }
+.t-body-m { font: 400 15px/1.55 var(--font-sans); }
+.t-body-s { font: 400 13px/1.5 var(--font-sans); }
+.t-label-m { font: 500 14px/1.3 var(--font-sans); }
+.t-label-s { font: 500 12px/1.3 var(--font-sans); letter-spacing: 0.002em; }
+.t-mono-m { font: 400 13px/1.5 var(--font-mono); }
+.t-mono-s { font: 400 12px/1.45 var(--font-mono); }
+.t-caps { font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; }
+
+.c-primary { color: var(--text-primary); }
+.c-secondary { color: var(--text-secondary); }
+.c-tertiary { color: var(--text-tertiary); }
+.c-known { color: var(--known); }
+.c-warn { color: var(--warn); }
+.c-danger { color: var(--danger); }
+.c-ink { color: var(--text-ink); }
+.c-ink-2 { color: var(--text-ink-secondary); }
+
+/* Icons: <svg class="icon"><use href="…/assets/icons.svg#name"></use></svg> */
+.icon { width: 24px; height: 24px; flex: none; }
+.icon-16 { width: 16px; height: 16px; }
+.icon-18 { width: 18px; height: 18px; }
+.icon-20 { width: 20px; height: 20px; }
+.icon-22 { width: 22px; height: 22px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
