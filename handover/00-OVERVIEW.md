@@ -138,9 +138,53 @@ browser notification, export report. Frames and crops live only in canvases.
 | 3 Sightry Web core | T009-T017, S004 | C3 |
 | 4 Sightry Web UI and GitHub Pages | T018-T022, S005 | C4 |
 
+## v0.3 design upgrade (phases 5-8)
+
+v0.2 delivered the features, but the landing page was out of its scope and Sightry Web's CSS was a
+token-based approximation that was never compared with the Figma frames. v0.3 rebuilds the landing
+page and restyles Sightry Web from code the planner rendered in headless Chrome and compared with
+Figma screenshots (desktop landing sections within 1 px of the frame heights, mobile within a few
+px). Cards give that code verbatim; the executor's job is to place it exactly.
+
+| ID | Requirement |
+|---|---|
+| R20 | THE SYSTEM SHALL style the landing page and Sightry Web from one UI kit (`site/assets/ui/tokens.css`, `site/assets/ui/components.css`) whose values equal the Figma variables and text styles. |
+| R21 | WHEN the landing page is opened at 1440 px or 390 px wide THE SYSTEM SHALL show the sections, copy and layout of the Figma page "Landing" (frames Desktop and Mobile), reflowing at 1279, 1023 and 767 px. |
+| R22 | THE SYSTEM SHALL ship the Sightry logo, favicons (SVG, ICO, Apple touch, 192, 512, maskable 512), a web manifest and a 1200x630 social card exported from the Figma file. |
+| R23 | WHILE the user enrolls a person THE SYSTEM SHALL show face-size, light and one-face checks and a pose prompt per shot, and SHALL accept photos by drag and drop or, in Chrome and Edge, from a folder. |
+| R24 | THE SYSTEM SHALL record a camera name on every sighting (`Webcam` or `Video file`) and keep reading v0.2 reports. |
+| R25 | THE SYSTEM SHALL render Sightry Web after the Figma frames First run, Enroll, Watch, Report viewer and Mobile · watch, with no inline styles and no network request after the models load. |
+
+Assumptions for v0.3:
+
+- Art is planner-provided and hash-checked by `backend/tests/test_ui_assets.py` against
+  `site/assets/MANIFEST.json`: fonts (Host Grotesk, Geist Mono, OFL-1.1, from @fontsource 5.3.0),
+  the 35-icon sprite, the pixel-mosaic portraits, the logo, favicons, manifest and social card.
+  Cards write code only.
+- Figma shows only the first FAQ answer; the planner wrote the other four.
+- Landing copy follows Figma, including features planned for later phases (Docker, uvx, MQTT,
+  Frigate, OpenVINO).
+- The first-run screen shows the real download sizes (runtime 14.9 MB, YuNet 0.2 MB, SFace 9.9 MB)
+  instead of Figma's sample numbers.
+- The enroll lock note reads "Photos never leave this browser. Remove a person to delete their
+  shots." because shots are kept as embeddings, not images.
+- S102 is about 7K tokens (above the 6K guideline) because `app.js` is one composition closure;
+  splitting it would mean refactoring verified code. Accepted.
+
+| Phase | Cards | Ends with |
+|---|---|---|
+| 5 Design baseline | C100 | C100 |
+| 6 UI kit | T101, T102 | C101 |
+| 7 Landing page | T110-T116 | C110 |
+| 8 Sightry Web restyle | T120-T126, S102 | C120 |
+
+Module map additions: `ui-kit` = `site/assets/ui/*.css`; `site` now also owns `site/landing.css`
+and `site/main.js`; `web-core` gains `site/app/js/quality.js`. Seam S102 joins web-core and web-ui
+into `app.js`.
+
 ## Later phases (not in this handover; ask the planner to extend)
 
-1. Landing page rebuilt from the Figma "Landing" page; dashboard and onboarding redesign.
+1. Local dashboard, onboarding wizard, tray window and alert surfaces from the Figma file (the landing page and Sightry Web are phases 5-8 above).
 2. Backend switch to SFace (128-d) so enrolments export between Sightry Web and the desktop app
    (`EMBEDDING_DIMENSIONS = 512` is hard-coded in `models.py` today).
 3. MQTT with Home Assistant discovery; Frigate companion mode (subscribe to Frigate events,

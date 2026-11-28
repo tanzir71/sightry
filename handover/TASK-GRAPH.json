@@ -2,7 +2,7 @@
   "schema": "deepseek-handover/v1",
   "project": {
     "name": "sightry",
-    "summary": "Sightry v0.2: live event stream, Apprise/webhook notifications, and Sightry Web (in-browser face matching) on GitHub Pages",
+    "summary": "Sightry v0.2 (live events, notifications, Sightry Web) plus the v0.3 design upgrade: UI kit, landing page and Sightry Web rebuilt from the Figma file",
     "stack": "python-fastapi + vanilla-js",
     "requires": [
       {
@@ -42,10 +42,18 @@
     ],
     "hashes": {
       "backend/sightry_backend/contracts.py": "sha256:4127fb7bb348439b83a7dc9006ddc8c3590787278e918753d04fef25edbb2907",
-      "site/app/js/contracts.js": "sha256:f526c4d94296b8c4bbd366d17441c239f146fa5e0eb06d3a4c94e46b7c3585b5"
+      "site/app/js/contracts.js": "sha256:5fd8e00a6ed2b704643ed7803a3b498ed0a73441588147d4d34341f3e43a85df"
     }
   },
   "modules": [
+    {
+      "name": "ui-kit",
+      "paths": [
+        "site/assets/ui/**"
+      ],
+      "provides": [],
+      "consumes": []
+    },
     {
       "name": "events",
       "paths": [
@@ -120,7 +128,8 @@
         "site/app/js/store.js",
         "site/app/js/report.js",
         "site/app/js/runtime.js",
-        "site/app/js/pipeline.js"
+        "site/app/js/pipeline.js",
+        "site/app/js/quality.js"
       ],
       "provides": [
         "decodeYunet",
@@ -141,7 +150,11 @@
         "parseReport",
         "loadRuntime",
         "createRequestCounter",
-        "createPipeline"
+        "createPipeline",
+        "qualityChecks",
+        "meanLuma",
+        "nextPrompt",
+        "isGoodShot"
       ],
       "consumes": [
         "web-assets"
@@ -159,7 +172,13 @@
         "renderFirstRun",
         "renderPeople",
         "renderWatch",
-        "renderReport"
+        "renderReport",
+        "icon",
+        "snapshot",
+        "renderCounters",
+        "renderAlert",
+        "renderSheet",
+        "renderPauseButton"
       ],
       "consumes": []
     },
@@ -189,15 +208,24 @@
         "renderFirstRun",
         "renderPeople",
         "renderWatch",
-        "renderReport"
+        "renderReport",
+        "qualityChecks",
+        "meanLuma",
+        "renderCounters",
+        "renderAlert",
+        "renderSheet",
+        "renderPauseButton"
       ]
     },
     {
       "name": "site",
       "paths": [
-        "site/index.html",
+        ".github/workflows/pages.yml",
         "site/demo/**",
-        ".github/workflows/pages.yml"
+        "site/index.html",
+        "site/landing.css",
+        "site/main.js",
+        "site/styles.css"
       ],
       "provides": [],
       "consumes": []
@@ -275,6 +303,29 @@
         "renderReport"
       ],
       "type": "compose"
+    },
+    {
+      "id": "S102",
+      "producer": "web-core",
+      "consumer": "web-app",
+      "symbols": [
+        "qualityChecks",
+        "meanLuma"
+      ],
+      "type": "compose"
+    },
+    {
+      "id": "S102-ui",
+      "card": "S102",
+      "producer": "web-ui",
+      "consumer": "web-app",
+      "symbols": [
+        "renderCounters",
+        "renderAlert",
+        "renderSheet",
+        "renderPauseButton"
+      ],
+      "type": "compose"
     }
   ],
   "phases": [
@@ -297,6 +348,22 @@
     {
       "id": 4,
       "name": "Sightry Web UI and GitHub Pages"
+    },
+    {
+      "id": 5,
+      "name": "Design baseline"
+    },
+    {
+      "id": 6,
+      "name": "UI kit"
+    },
+    {
+      "id": 7,
+      "name": "Landing page"
+    },
+    {
+      "id": 8,
+      "name": "Sightry Web restyle"
     }
   ],
   "baseline": [
@@ -314,16 +381,31 @@
     "handover/BLOCKED.md"
   ],
   "protected": [
-    "handover/TASK-GRAPH.json",
-    "handover/cards/*",
+    "backend/tests/test_ui_assets.py",
     "handover/*.ps1",
-    "handover/EXECUTOR-RULES.md",
     "handover/00-OVERVIEW.md",
     "handover/01-CONTRACTS.md",
-    "handover/STATE.json",
-    "handover/loop.config.json",
+    "handover/EXECUTOR-RULES.md",
     "handover/README.md",
-    "handover/START.md"
+    "handover/START.md",
+    "handover/STATE.json",
+    "handover/TASK-GRAPH.json",
+    "handover/cards/*",
+    "handover/loop.config.json",
+    "site/apple-touch-icon.png",
+    "site/assets/MANIFEST.json",
+    "site/assets/fonts/*",
+    "site/assets/icons.svg",
+    "site/assets/logo-mark.svg",
+    "site/assets/logo.svg",
+    "site/assets/portraits/*",
+    "site/favicon.ico",
+    "site/favicon.svg",
+    "site/icon-192.png",
+    "site/icon-512.png",
+    "site/icon-maskable-512.png",
+    "site/og.png",
+    "site/site.webmanifest"
   ],
   "cards": [
     {
@@ -1943,6 +2025,986 @@
           "expect_exit": 0,
           "expect_contains": [
             "# pass 66",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C100",
+      "type": "checkpoint",
+      "title": "Baseline: v0.2 plus the planner's design assets are green",
+      "phase": 5,
+      "file": "cards/C100-baseline-v0-2-plus-the-planner.md",
+      "requirements": [],
+      "depends_on": [
+        "C4"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "node --test --test-reporter=tap \"site/app/tests/*.test.js\"",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 66",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T101",
+      "type": "build",
+      "title": "Write the design tokens stylesheet",
+      "phase": 6,
+      "file": "cards/T101-write-the-design-tokens-stylesheet.md",
+      "module": "ui-kit",
+      "requirements": [
+        "R20"
+      ],
+      "depends_on": [
+        "C100"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/assets/ui/tokens.css",
+          "backend/tests/test_ui_tokens.py"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_ui_tokens.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "4 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_ui_tokens.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_ui_tokens.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T102",
+      "type": "build",
+      "title": "Write the shared component stylesheet",
+      "phase": 6,
+      "file": "cards/T102-write-the-shared-component-stylesheet.md",
+      "module": "ui-kit",
+      "requirements": [
+        "R20"
+      ],
+      "depends_on": [
+        "T101"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/assets/ui/components.css",
+          "backend/tests/test_ui_components.py"
+        ],
+        "modify": [],
+        "read_only": [
+          "site/assets/ui/tokens.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_ui_components.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "2 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_ui_components.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_ui_components.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C101",
+      "type": "checkpoint",
+      "title": "Phase 6 checkpoint: the UI kit is in place",
+      "phase": 6,
+      "file": "cards/C101-phase-6-checkpoint-the-ui-kit.md",
+      "requirements": [],
+      "depends_on": [
+        "T101",
+        "T102"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "backend/tests/test_ui_components.py",
+          "backend/tests/test_ui_tokens.py",
+          "site/assets/ui/components.css",
+          "site/assets/ui/tokens.css"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "node --test --test-reporter=tap \"site/app/tests/*.test.js\"",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 66",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T110",
+      "type": "build",
+      "title": "Build the landing shell with head, nav, final call to action and footer",
+      "phase": 7,
+      "file": "cards/T110-build-the-landing-shell-with-head.md",
+      "module": "site",
+      "requirements": [
+        "R21",
+        "R22"
+      ],
+      "depends_on": [
+        "C101"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/landing.css",
+          "backend/tests/test_landing.py"
+        ],
+        "modify": [
+          "site/index.html",
+          "site/styles.css",
+          "backend/tests/test_site_paths.py"
+        ],
+        "read_only": [
+          "site/assets/ui/tokens.css",
+          "site/assets/ui/components.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_landing.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "5 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m pytest backend/tests/test_site_paths.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "4 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_landing.py backend/tests/test_site_paths.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_landing.py backend/tests/test_site_paths.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T111",
+      "type": "build",
+      "title": "Fill the landing hero",
+      "phase": 7,
+      "file": "cards/T111-fill-the-landing-hero.md",
+      "module": "site",
+      "requirements": [
+        "R21"
+      ],
+      "depends_on": [
+        "T110"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/index.html",
+          "site/landing.css",
+          "backend/tests/test_landing.py"
+        ],
+        "read_only": [
+          "site/assets/ui/tokens.css",
+          "site/assets/ui/components.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_landing.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "6 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T112",
+      "type": "build",
+      "title": "Fill the works-with strip and the privacy rule section",
+      "phase": 7,
+      "file": "cards/T112-fill-the-works-with-strip-and.md",
+      "module": "site",
+      "requirements": [
+        "R21"
+      ],
+      "depends_on": [
+        "T111"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/index.html",
+          "site/landing.css",
+          "backend/tests/test_landing.py"
+        ],
+        "read_only": [
+          "site/assets/ui/tokens.css",
+          "site/assets/ui/components.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_landing.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "7 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T113",
+      "type": "build",
+      "title": "Fill the try-in-browser section",
+      "phase": 7,
+      "file": "cards/T113-fill-the-try-in-browser-section.md",
+      "module": "site",
+      "requirements": [
+        "R21"
+      ],
+      "depends_on": [
+        "T112"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/index.html",
+          "site/landing.css",
+          "backend/tests/test_landing.py"
+        ],
+        "read_only": [
+          "site/assets/ui/tokens.css",
+          "site/assets/ui/components.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_landing.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "8 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T114",
+      "type": "build",
+      "title": "Fill the three-ways and alerts sections",
+      "phase": 7,
+      "file": "cards/T114-fill-the-three-ways-and-alerts.md",
+      "module": "site",
+      "requirements": [
+        "R21"
+      ],
+      "depends_on": [
+        "T113"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/index.html",
+          "site/landing.css",
+          "backend/tests/test_landing.py"
+        ],
+        "read_only": [
+          "site/assets/ui/tokens.css",
+          "site/assets/ui/components.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_landing.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "9 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T115",
+      "type": "build",
+      "title": "Fill the accuracy and compare sections",
+      "phase": 7,
+      "file": "cards/T115-fill-the-accuracy-and-compare-sections.md",
+      "module": "site",
+      "requirements": [
+        "R21"
+      ],
+      "depends_on": [
+        "T114"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/index.html",
+          "site/landing.css",
+          "backend/tests/test_landing.py"
+        ],
+        "read_only": [
+          "site/assets/ui/tokens.css",
+          "site/assets/ui/components.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_landing.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "10 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T116",
+      "type": "build",
+      "title": "Fill the scope and FAQ sections and add the page script",
+      "phase": 7,
+      "file": "cards/T116-fill-the-scope-and-faq-sections.md",
+      "module": "site",
+      "requirements": [
+        "R21"
+      ],
+      "depends_on": [
+        "T115"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/index.html",
+          "site/landing.css",
+          "site/main.js",
+          "backend/tests/test_landing.py"
+        ],
+        "read_only": [
+          "site/assets/ui/tokens.css",
+          "site/assets/ui/components.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_landing.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "13 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_landing.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C110",
+      "type": "checkpoint",
+      "title": "Phase 7 checkpoint: the landing page matches the Figma page",
+      "phase": 7,
+      "file": "cards/C110-phase-7-checkpoint-the-landing-page.md",
+      "requirements": [],
+      "depends_on": [
+        "T111",
+        "T112",
+        "T113",
+        "T114",
+        "T115",
+        "T116"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "backend/tests/test_landing.py",
+          "backend/tests/test_site_paths.py",
+          "site/index.html",
+          "site/landing.css",
+          "site/main.js",
+          "site/styles.css"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "node --test --test-reporter=tap \"site/app/tests/*.test.js\"",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 66",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T120",
+      "type": "build",
+      "title": "Add capture-quality checks for enrollment",
+      "phase": 8,
+      "file": "cards/T120-add-capture-quality-checks-for-enrollment.md",
+      "module": "web-core",
+      "requirements": [
+        "R23"
+      ],
+      "depends_on": [
+        "C110"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "site/app/js/quality.js",
+          "site/app/tests/quality.test.js"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/quality.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 4",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T121",
+      "type": "build",
+      "title": "Record the camera name in session reports",
+      "phase": 8,
+      "file": "cards/T121-record-the-camera-name-in-session.md",
+      "module": "web-core",
+      "requirements": [
+        "R24"
+      ],
+      "depends_on": [
+        "T120"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/app/js/report.js",
+          "site/app/tests/report.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/report.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 6",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T122",
+      "type": "build",
+      "title": "Restyle the top bar and first-run views",
+      "phase": 8,
+      "file": "cards/T122-restyle-the-top-bar-and-first.md",
+      "module": "web-ui",
+      "requirements": [
+        "R25"
+      ],
+      "depends_on": [
+        "T121"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/app/js/views/shell.js",
+          "site/app/tests/views-shell.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-shell.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 6",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T123",
+      "type": "build",
+      "title": "Restyle the people panel",
+      "phase": 8,
+      "file": "cards/T123-restyle-the-people-panel.md",
+      "module": "web-ui",
+      "requirements": [
+        "R25"
+      ],
+      "depends_on": [
+        "T122"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/app/js/views/people.js",
+          "site/app/tests/views-people.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-people.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 4",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T124",
+      "type": "build",
+      "title": "Restyle the watch panel, counters, alert and mobile sheet",
+      "phase": 8,
+      "file": "cards/T124-restyle-the-watch-panel-counters-alert.md",
+      "module": "web-ui",
+      "requirements": [
+        "R25"
+      ],
+      "depends_on": [
+        "T123"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/app/js/views/watch.js",
+          "site/app/tests/views-watch.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-watch.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 6",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T125",
+      "type": "build",
+      "title": "Restyle the report viewer",
+      "phase": 8,
+      "file": "cards/T125-restyle-the-report-viewer.md",
+      "module": "web-ui",
+      "requirements": [
+        "R25"
+      ],
+      "depends_on": [
+        "T124"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "site/app/js/views/report.js",
+          "site/app/tests/views-report.test.js",
+          "site/app/tests/views-flat.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-report.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 4",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/views-flat.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 1",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T126",
+      "type": "build",
+      "title": "Rewrite the Sightry Web stylesheet on the UI kit",
+      "phase": 8,
+      "file": "cards/T126-rewrite-the-sightry-web-stylesheet-on.md",
+      "module": "web-ui",
+      "requirements": [
+        "R25"
+      ],
+      "depends_on": [
+        "T125"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "backend/tests/test_web_app_style.py"
+        ],
+        "modify": [
+          "site/app/app.css"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest backend/tests/test_web_app_style.py -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            "3 passed"
+          ],
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff check backend/tests/test_web_app_style.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend/tests/test_web_app_style.py",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S102",
+      "type": "seam",
+      "title": "Recompose Sightry Web on the restyled views",
+      "phase": 8,
+      "file": "cards/S102-recompose-sightry-web-on-the-restyled.md",
+      "seam": "S102",
+      "requirements": [
+        "R23",
+        "R24",
+        "R25"
+      ],
+      "depends_on": [
+        "T126"
+      ],
+      "effort": "high",
+      "budget": {
+        "max_files": 3
+      },
+      "files": {
+        "create": [],
+        "modify": [
+          "site/app/js/app.js",
+          "site/app/index.html",
+          "site/app/tests/app-imports.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "node --test --test-reporter=tap site/app/tests/app-imports.test.js",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 8",
+            "# fail 0"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C120",
+      "type": "checkpoint",
+      "title": "Phase 8 checkpoint: Sightry Web matches the Figma web app page",
+      "phase": 8,
+      "file": "cards/C120-phase-8-checkpoint-sightry-web-matches.md",
+      "requirements": [],
+      "depends_on": [
+        "T120",
+        "T121",
+        "T122",
+        "T123",
+        "T124",
+        "T125",
+        "T126",
+        "S102"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "backend/tests/test_web_app_style.py",
+          "site/app/app.css",
+          "site/app/index.html",
+          "site/app/js/app.js",
+          "site/app/js/quality.js",
+          "site/app/js/report.js",
+          "site/app/js/views/people.js",
+          "site/app/js/views/report.js",
+          "site/app/js/views/shell.js",
+          "site/app/js/views/watch.js",
+          "site/app/tests/app-imports.test.js",
+          "site/app/tests/quality.test.js",
+          "site/app/tests/report.test.js",
+          "site/app/tests/views-flat.test.js",
+          "site/app/tests/views-people.test.js",
+          "site/app/tests/views-report.test.js",
+          "site/app/tests/views-shell.test.js",
+          "site/app/tests/views-watch.test.js"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "python -m pytest -p no:cacheprovider",
+          "expect_exit": 0,
+          "expect_contains": [
+            " passed"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "python -m ruff check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "python -m ruff format --check backend client scripts",
+          "expect_exit": 0,
+          "timeout_sec": 120
+        },
+        {
+          "cmd": "node --test --test-reporter=tap \"site/app/tests/*.test.js\"",
+          "expect_exit": 0,
+          "expect_contains": [
+            "# pass 79",
             "# fail 0"
           ],
           "timeout_sec": 120

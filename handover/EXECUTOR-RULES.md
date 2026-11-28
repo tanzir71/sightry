@@ -76,6 +76,22 @@ BLOCKED entry format (the heading must be exactly `## <ID>: <title>`):
 
 Leave your unfinished edits in place. The run loop stashes them so nothing is lost.
 
+## v0.3 design cards (phases 5-8)
+
+These rules extend the hard rules above for cards C100-C120:
+
+1. When a step says "with exactly this content", write that content character for character:
+   same order, same whitespace, same text. Do not reformat, reorder, shorten or "improve" it.
+   Line endings may be LF or CRLF.
+2. A card may list an existing test file under **Modify** and give its complete new content.
+   Writing that content is allowed and does not count as weakening a test (this overrides hard
+   rule 4 for that file only).
+3. Slot lines (`<!-- slot:NAME -->` in HTML, `/* slot:NAME */` in CSS) are placeholders. Only the
+   card that names a slot replaces it, and it replaces the whole line.
+4. Planner art is read-only: everything under `site/assets/` except `site/assets/ui/`, and
+   `site/favicon.svg`, `site/favicon.ico`, `site/apple-touch-icon.png`, `site/icon-*.png`,
+   `site/og.png`, `site/site.webmanifest`. `backend/tests/test_ui_assets.py` checks their hashes.
+
 ## Running inside an IDE chat
 
 You may be running as the agent of an IDE (Trae, Cursor, Kilo Code, Antigravity or similar)
