@@ -280,3 +280,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T102` -> GATE PASS
 - Deviations: none
 - Learnings: `components.css` defines the Figma component classes on token variables; portrait tiles use `.snapshot > img` and progress bars use `progress.bar`.
+
+### C101: Phase 6 checkpoint: the UI kit is in place
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C101` -> GATE PASS
+- Deviations: none
+- Learnings: The full suite, lint and 66 web tests stay green with the new UI kit and token tests.

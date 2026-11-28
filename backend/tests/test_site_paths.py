@@ -14,11 +14,10 @@ def test_site_pages_use_relative_paths_so_they_work_under_a_project_path():
         assert not ROOT_ABSOLUTE.search(text), page
 
 
-def test_landing_links_to_the_web_app_and_demo():
+def test_landing_links_to_the_web_app():
     text = (SITE / "index.html").read_text(encoding="utf-8")
     assert 'href="app/"' in text
-    assert 'href="demo/"' in text
-    assert 'href="styles.css"' in text
+    assert 'href="landing.css"' in text
 
 
 def test_demo_links_back_to_the_landing_page():

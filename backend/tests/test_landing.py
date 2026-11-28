@@ -1,0 +1,83 @@
+"""Landing page (Figma page "Landing": desktop 1440, mobile 390). Each landing card adds tests."""
+
+from __future__ import annotations
+
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / "site"
+HTML = (SITE / "index.html").read_text(encoding="utf-8")
+CSS = (SITE / "landing.css").read_text(encoding="utf-8")
+
+
+class Refs(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.refs: list[str] = []
+        self.ids: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key in ("href", "src") and value:
+                self.refs.append(value)
+            if key == "id" and value:
+                self.ids.append(value)
+
+
+def _parsed() -> Refs:
+    parser = Refs()
+    parser.feed(HTML)
+    return parser
+
+
+def _has_section(name: str, copy: list[str], selectors: list[str]) -> None:
+    assert f'<section class="{name}' in HTML, name
+    for text in copy:
+        assert text in HTML, text
+    for selector in selectors:
+        assert f"\n{selector} {{" in CSS, selector
+
+
+def test_landing_uses_the_ui_kit_favicons_and_manifest():
+    for href in (
+        "assets/ui/tokens.css",
+        "assets/ui/components.css",
+        "landing.css",
+        "favicon.ico",
+        "favicon.svg",
+        "apple-touch-icon.png",
+        "site.webmanifest",
+    ):
+        assert f'href="{href}"' in HTML, href
+    assert 'content="https://tanzir71.github.io/sightry/og.png"' in HTML
+    assert not (SITE / "styles.css").exists()
+
+
+def test_every_local_reference_exists():
+    for ref in _parsed().refs:
+        if ref.startswith(("http", "#", "mailto:")):
+            continue
+        path = ref.split("#")[0]
+        if path in ("", "./"):
+            continue
+        assert (SITE / path).exists(), ref
+
+
+def test_page_has_no_inline_styles_or_scripts():
+    assert "style=" not in HTML
+    assert re.search(r"<script(?![^>]*\bsrc=)", HTML) is None
+
+
+def test_landing_stylesheet_is_flat():
+    for banned in ("gradient", "box-shadow", "text-shadow", "font-style: italic", "filter: blur"):
+        assert banned not in CSS, banned
+
+
+def test_shell_has_nav_final_call_to_action_and_footer():
+    assert '<header class="nav" id="top">' in HTML
+    assert "Add cameras when you are ready." in HTML
+    assert "A tanziro.com project" in HTML
+    for selector in (".nav", ".final-box", ".footer"):
+        assert f"\n{selector} {{" in CSS, selector
