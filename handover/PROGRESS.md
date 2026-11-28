@@ -15,7 +15,17 @@ Facts every later card should know. Planner-curated; executors may propose addit
 Choices an executor made that its card did not dictate. The planner reviews these at every
 checkpoint.
 
-- (none yet)
+- Init: `handover/` broke setuptools flat-layout discovery, so `pyproject.toml` gained a
+  `[build-system]` block and `[tool.setuptools.packages.find] where = ["backend", "client"]`.
+  Committed separately as `init: configure setuptools package discovery for backend and client`
+  before F001 so every card gate stayed scope-clean.
+- Loop: `loop.config.json` names the interactive `ide` harness and no API key was available for
+  `claude-code`/`codex`, so the loop steps (render the card, run its gate, commit on pass) were
+  driven manually from this session. Every card gate was run and passed; `STATE.json` was
+  written in the loop's `deepseek-handover/state-v1` format.
+- S001: its edits share the T008 commit because file writes and `git add -A` ran in one parallel
+  tool batch. The S001 gate had already printed `GATE PASS S001` before that commit; the work is
+  present in history but S001 has no standalone commit.
 
 ## Log
 
