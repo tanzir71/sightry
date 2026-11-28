@@ -378,3 +378,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T124` -> GATE PASS
 - Deviations: none
 - Learnings: `views/watch.js` now exports the watch panel, counters, alert card, mobile sheet, pause button and `shortTime`.
+
+### T125: Restyle the report viewer
+- Result: GATE PASS
+- Files changed: site/app/js/views/report.js, site/app/tests/views-report.test.js, site/app/tests/views-flat.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T125` -> GATE PASS
+- Deviations: none
+- Learnings: The report viewer titles a report from its cameras and day, sorts sightings newest first and keeps the per-person bars on `<progress>`.
