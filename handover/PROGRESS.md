@@ -385,3 +385,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T125` -> GATE PASS
 - Deviations: none
 - Learnings: The report viewer titles a report from its cameras and day, sorts sightings newest first and keeps the per-person bars on `<progress>`.
+
+### T126: Rewrite the Sightry Web stylesheet on the UI kit
+- Result: GATE PASS
+- Files changed: site/app/app.css, backend/tests/test_web_app_style.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T126` -> GATE PASS
+- Deviations: none
+- Learnings: `app.css` now uses only UI-kit tokens, with the stage/panel/sheet layout and the 1100px and 640px breakpoints.
