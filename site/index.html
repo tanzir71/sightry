@@ -146,7 +146,46 @@
   <a class="t-label-m c-ink m-only" href="#compare">Compare with NVRs and cloud doorbells →</a>
 </section>
 
-<!-- slot:try -->
+<section class="try" id="how">
+  <div class="try-copy">
+    <div class="try-head">
+      <p class="t-caps c-known"><span class="d-only">Sightry Web · runs on GitHub Pages</span><span class="m-only">Sightry Web</span></p>
+      <h2 class="t-h1 d-only">Try it on your own face before you install anything.</h2>
+      <h2 class="t-h2 m-only">Try it on your own face first.</h2>
+      <p class="t-body-l c-secondary d-only">Open the page, enroll yourself with five webcam shots, and watch it recognize you. Detection and matching run in the tab with WebAssembly.</p>
+      <p class="t-body-m c-secondary m-only">Enroll yourself with five shots from your phone or laptop camera. It all runs in the tab.</p>
+    </div>
+    <ol class="steps d-only">
+      <li><span class="t-mono-m c-known">01</span><div><h3 class="t-h4">Load the models</h3><p class="t-body-m c-secondary">YuNet and SFace, about 11 MB, under MIT and Apache-2.0 licenses. Cached for offline use.</p></div></li>
+      <li><span class="t-mono-m c-known">02</span><div><h3 class="t-h4">Enroll yourself</h3><p class="t-body-m c-secondary">Five guided shots. Photos stay in this browser and nowhere else.</p></div></li>
+      <li><span class="t-mono-m c-known">03</span><div><h3 class="t-h4">Watch</h3><p class="t-body-m c-secondary">You get a name tag. Anyone else in frame is dropped.</p></div></li>
+    </ol>
+    <div class="try-cta">
+      <a class="btn btn-primary" href="app/">Open Sightry Web<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></a>
+      <span class="pill"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shield"></use></svg>0 requests since models loaded</span>
+    </div>
+    <p class="t-body-s c-tertiary d-only">A browser tab cannot open RTSP cameras or keep watching after you close it. For always-on cameras, install the local app.</p>
+  </div>
+  <div class="browser d-only" aria-hidden="true">
+    <div class="browser-chrome"><span class="dots"><i></i><i></i><i></i></span><span class="browser-url t-mono-s c-secondary">tanzir71.github.io/sightry/app</span></div>
+    <div class="browser-app">
+      <div class="browser-cam">
+        <img class="bc-you" src="assets/portraits/pose-fine.svg" alt="">
+        <img class="bc-other" src="assets/portraits/pose-fine-dissolved.svg" alt="">
+        <p class="t-caps c-tertiary bc-label">Webcam · sampling 4 per second</p>
+        <div class="detection bc-det-you"><span class="detection-tag">You · 0.91</span><span class="detection-box"></span></div>
+        <div class="detection detection-unknown bc-det-other"><span class="detection-tag">Unknown</span><span class="detection-box"></span></div>
+      </div>
+      <div class="browser-side">
+        <p class="t-caps c-tertiary">Seen this session</p>
+        <div class="event-row"><span class="avatar">Y</span><span class="event-body"><span class="event-name">You</span><span class="event-meta">Webcam · 0.91</span></span><span class="event-time">now</span></div>
+        <div class="event-row"><span class="avatar">Y</span><span class="event-body"><span class="event-name">You</span><span class="event-meta">Webcam · 0.88</span></span><span class="event-time">2m</span></div>
+        <div class="event-row"><span class="avatar">Y</span><span class="event-body"><span class="event-name">You</span><span class="event-meta">Webcam · 0.86</span></span><span class="event-time">6m</span></div>
+        <p class="t-mono-s c-tertiary">Unknown faces dropped: 4</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- slot:ways -->
 

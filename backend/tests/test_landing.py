@@ -101,3 +101,11 @@ def test_privacy_card_sections():
         ],
         [".works", ".privacy", ".ledger", ".ledger-row"],
     )
+
+
+def test_try_card_sections():
+    _has_section(
+        "try",
+        ["Try it on your own face before you install anything."],
+        [".try", ".steps", ".browser"],
+    )
