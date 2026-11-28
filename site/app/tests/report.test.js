@@ -12,7 +12,7 @@ test('buildReport writes the format, rounds scores and strips embeddings', () =>
     format: REPORT_FORMAT,
     exportedAt: '2026-11-28T09:00:00Z',
     people: [{ id: 'a', name: 'Ada' }],
-    sightings: [{ at: '2026-11-28T08:24:00Z', personId: 'a', name: 'Ada', score: 0.86 }],
+    sightings: [{ at: '2026-11-28T08:24:00Z', personId: 'a', name: 'Ada', score: 0.86, camera: 'Webcam' }],
     dropped: 41,
   });
   assert.equal(JSON.stringify(r).includes('embeddings'), false);
@@ -34,4 +34,11 @@ test('parseReport rejects JSON with another format', () => {
 test('parseReport rejects a malformed sighting', () => {
   const bad = JSON.stringify({ format: REPORT_FORMAT, exportedAt: 'x', people: [], sightings: [{ at: 1 }], dropped: 0 });
   assert.throws(() => parseReport(bad), (e) => e.message === 'This report has a malformed sighting.');
+});
+
+test('buildReport keeps the camera and parseReport rejects a non-string camera', () => {
+  const r = buildReport({ people, sightings: [{ ...sightings[0], camera: 'Video file' }], dropped: 0, now: 'x' });
+  assert.equal(r.sightings[0].camera, 'Video file');
+  const bad = JSON.stringify({ ...r, sightings: [{ ...r.sightings[0], camera: 3 }] });
+  assert.throws(() => parseReport(bad), (e) => e.code === 'BAD_REPORT');
 });

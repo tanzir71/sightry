@@ -350,3 +350,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T120` -> GATE PASS
 - Deviations: none
 - Learnings: `quality.js` is pure: it derives size/light/prompt chips and the five-step pose prompt from faces, frame height and mean luma.
+
+### T121: Record the camera name in session reports
+- Result: GATE PASS
+- Files changed: site/app/js/report.js, site/app/tests/report.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T121` -> GATE PASS
+- Deviations: none
+- Learnings: Reports default `camera` to `Webcam`, keep an explicit camera, and reject a non-string camera while still parsing v0.2 files without one.
