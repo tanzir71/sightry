@@ -259,3 +259,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C4` -> GATE PASS
 - Deviations: none
 - Learnings: The full pytest suite, lint, the asset fetcher and all 66 Sightry Web tests pass together; the handover build is complete.
+
+### C100: Baseline: v0.2 plus the planner's design assets are green
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C100` -> GATE PASS
+- Deviations: none
+- Learnings: The v0.3 planner assets (fonts, icons, portraits, logos, icons, manifest) and the updated contracts leave the full suite and all 66 web tests green.
