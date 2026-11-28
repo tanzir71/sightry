@@ -210,6 +210,14 @@
 .footer-col a:hover, .footer-brand a:hover { color: var(--text-primary); }
 
 /* ---------- Responsive ---------- */
+/* Wide screens: keep the Figma 1200 content column centred instead of pinning it 120px from the left. */
+@media (min-width: 1280px) {
+  .nav, .hero, .works, .privacy, .try, .ways, .alerts, .accuracy, .compare, .scope, .faq, .final, .footer {
+    padding-left: max(24px, calc((100% - 1200px) / 2));
+    padding-right: max(24px, calc((100% - 1200px) / 2));
+  }
+}
+
 @media (max-width: 1279px) {
   .stream { display: none; }
   .stream-m.m-only { display: block !important; }
