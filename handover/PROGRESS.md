@@ -26,6 +26,10 @@ checkpoint.
 - S001: its edits share the T008 commit because file writes and `git add -A` ran in one parallel
   tool batch. The S001 gate had already printed `GATE PASS S001` before that commit; the work is
   present in history but S001 has no standalone commit.
+- Post-handover padding fix: the landing sections use
+  `padding-left/right: max(24px, calc((100% - 1200px) / 2))` at 1280px and wider so the Figma
+  1200 content column stays centred. The card's fixed `120px` pinned it left on wider monitors
+  and made the margins uneven once the scrollbar took width. Mobile and tablet rules are unchanged.
 
 ## Log
 
