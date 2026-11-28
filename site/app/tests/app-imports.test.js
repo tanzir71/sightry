@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { REQUIRED_IDS, boot, localIso, routeFromHash } from '../js/app.js';
+import { REQUIRED_IDS, STEPS, boot, largestFace, localIso, routeFromHash } from '../js/app.js';
+import { ASSETS } from '../js/contracts.js';
 
 const appDir = new URL('../', import.meta.url);
 
@@ -34,4 +35,22 @@ test('index.html and app.css stay flat and CSP-safe', async () => {
   assert.doesNotMatch(html, /<script>(?!<)/);
   assert.match(html, /script-src 'self' 'wasm-unsafe-eval'/);
   assert.doesNotMatch(css, /gradient|italic|box-shadow/);
+});
+
+test('STEPS cover every asset path once, in load order', () => {
+  assert.deepEqual(STEPS.map((s) => s.id), ['runtime', 'detector', 'embedder']);
+  assert.deepEqual(STEPS.flatMap((s) => s.paths).sort(), Object.values(ASSETS).sort());
+});
+
+test('largestFace picks the biggest box', () => {
+  const f = (w, h) => ({ detection: { box: { x: 0, y: 0, width: w, height: h } } });
+  assert.equal(largestFace([]), null);
+  assert.deepEqual(largestFace([f(10, 10), f(30, 20), f(20, 20)]), f(30, 20));
+});
+
+test('index.html loads the shared UI kit, favicons and manifest', async () => {
+  const html = await readFile(new URL('index.html', appDir), 'utf8');
+  for (const href of ['../assets/ui/tokens.css', '../assets/ui/components.css', 'app.css', '../favicon.ico', '../favicon.svg', '../apple-touch-icon.png', '../site.webmanifest']) {
+    assert.match(html, new RegExp(`href="${href.replace(/[.]/g, '[.]')}"`), href);
+  }
 });
