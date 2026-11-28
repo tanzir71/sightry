@@ -399,3 +399,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card S102` -> GATE PASS
 - Deviations: none
 - Learnings: `app.js` joins quality checks, streaming download progress, photo/folder enrollment, detection overlays, the alert sheet and the restyled views.
+
+### C120: Phase 8 checkpoint: Sightry Web matches the Figma web app page
+- Result: GATE PASS
+- Files changed: none
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card C120` -> GATE PASS
+- Deviations: none
+- Learnings: The whole v0.3 build — landing, UI kit and Sightry Web — passes the full pytest suite, lint, asset checks and every web test together.
