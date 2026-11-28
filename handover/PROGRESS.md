@@ -273,3 +273,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T101` -> GATE PASS
 - Deviations: none
 - Learnings: `tokens.css` is the single source of colour, radius and type; fonts are self-hosted from `../fonts/`.
+
+### T102: Write the shared component stylesheet
+- Result: GATE PASS
+- Files changed: site/assets/ui/components.css, backend/tests/test_ui_components.py
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T102` -> GATE PASS
+- Deviations: none
+- Learnings: `components.css` defines the Figma component classes on token variables; portrait tiles use `.snapshot > img` and progress bars use `progress.bar`.
