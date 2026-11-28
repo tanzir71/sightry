@@ -364,3 +364,10 @@ checkpoint.
 - Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T122` -> GATE PASS
 - Deviations: none
 - Learnings: `views/shell.js` exports the shared `icon`, `snapshot`, `initial` helpers; the first-run screen preloads every asset so the request pill stays at 0.
+
+### T123: Restyle the people panel
+- Result: GATE PASS
+- Files changed: site/app/js/views/people.js, site/app/tests/views-people.test.js
+- Commands run: `powershell -NoProfile -ExecutionPolicy Bypass -File handover/verify.ps1 -Card T123` -> GATE PASS
+- Deviations: none
+- Learnings: The enroll panel renders five shot slots, a photo drop zone, an optional folder import, a lock note and the in-browser library.
